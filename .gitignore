@@ -34,6 +34,9 @@ migrate_working_dir/
 .gradle/
 **/android/.gradle/
 android/local.properties
+android/key.properties
+*.jks
+*.keystore
 /android/app/debug
 /android/app/profile
 /android/app/release
@@ -46,3 +49,11 @@ app.*.map.json
 
 # Widget Preview
 .widget_preview/
+
+# Local chat exports & generated report bundles (keep out of public GitHub repo)
+.firebase/
+docs/referensi_mk/
+docs/referensi_mk_2/
+docs/*.zip
+docs/*.pdf
+docs/*.docx

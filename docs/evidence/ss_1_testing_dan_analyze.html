@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>SS 1 — Hasil flutter analyze & flutter test</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #0b1120;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      color: #e2e8f0;
+    }
+    .window {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .titlebar {
+      background: #1e293b;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #334155;
+      font-family: Inter, sans-serif;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .dots { display: flex; gap: 8px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot.r { background: #ef4444; }
+    .dot.y { background: #f59e0b; }
+    .dot.g { background: #10b981; }
+    .term {
+      padding: 18px 20px;
+      font-size: 12.6px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    .prompt { color: #38bdf8; font-weight: 700; }
+    .cmd { color: #f8fafc; font-weight: 700; }
+    .head { color: #93c5fd; font-weight: 700; }
+    .ok { color: #34d399; font-weight: 700; }
+    .dim { color: #94a3b8; }
+    .warn { color: #fbbf24; }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <div>Terminal — SMART KJA Phase 4: Static Analysis &amp; Automated Testing (10 Des 2026 13:32 WIB)</div>
+      <div style="width:44px;"></div>
+    </div>
+    <div class="term"><span class="prompt">~ ❯</span> <span class="cmd">bash /home/mizuuu/develop/smart_kja/build_phase4_rc1.sh</span>
+📦 Mengekstrak referensi PEMROGRAMAN_PERANGKAT_BERGERAK.zip ke docs/referensi_mk/...
+<span class="dim">-rw-rw-r-- 1 mizuuu mizuuu 96816 Dec 10 11:22 chat.md
+-rw-rw-r-- 1 mizuuu mizuuu 85612 Dec 10 11:22 chat.txt</span>
+
+<span class="head">🔍 1. Menjalankan flutter analyze...</span>
+<span class="dim">Resolving dependencies...
+Got dependencies!</span>
+Analyzing smart_kja...
+<span class="ok">No issues found! (ran in 6.5s)</span>
+
+<span class="head">🧪 2. Menjalankan seluruh automated tests (flutter test)...</span>
+<span class="dim">00:00 +0: loading /home/mizuuu/develop/smart_kja/test/widget_test.dart</span>
+00:00 +0: test/widget_test.dart: Smart KJA Water Quality &amp; Model Tests WaterStatus parsing from string matches firmware expectations
+00:00 +1: test/widget_test.dart: Smart KJA Water Quality &amp; Model Tests SensorData.fromMap correctly parses values and device telemetry from Firebase RTDB format
+00:00 +2: test/widget_test.dart: Smart KJA Water Quality &amp; Model Tests DateFormatter handles Indonesian decimal comma formatting
+00:00 +3: test/widget_test.dart: Smart KJA Water Quality &amp; Model Tests DateFormatter gracefully detects uncalibrated RTC (Year 2000)
+00:00 +4: test/unit/viewmodels_test.dart: SensorData &amp; Threshold Invariants isFresh returns true for recent data and false for stale data
+00:00 +5: test/unit/viewmodels_test.dart: SensorData &amp; Threshold Invariants AppConstants thresholds maintain logical ordering
+00:00 +6: test/unit/viewmodels_test.dart: SensorData &amp; Threshold Invariants DateFormatter.formatFreshness formats relative ages properly
+00:00 +7: test/unit/viewmodels_test.dart: DashboardViewModel Tests loads cached snapshot, seeds sparklines, and reacts to BAHAYA stream event
+00:00 +8: test/unit/viewmodels_test.dart: DashboardViewModel Tests sets offline mode when stream emits error
+00:00 +9: test/unit/viewmodels_test.dart: HistoryViewModel &amp; ChartViewModel Tests HistoryViewModel filters by date range and exports CSV
+00:00 +10: test/unit/viewmodels_test.dart: HistoryViewModel &amp; ChartViewModel Tests ChartViewModel computes min, avg, max and switches parameter
+00:00 +11: test/unit/viewmodels_test.dart: SettingsViewModel Persistence Tests persists theme mode, alarm toggle, and last feeding time
+00:00 +12: test/widget/dashboard_widget_test.dart: Core Widget Tests StatusBannerCard renders AMAN, WASPADA, BAHAYA states
+00:01 +13: test/widget/dashboard_widget_test.dart: Core Widget Tests SensorCard renders metric and handles single-point sparkline
+00:01 +14: test/widget/dashboard_widget_test.dart: Screen Integration Widget Tests DashboardScreen renders Kampung Madong, sensor cards, and records feeding
+00:01 +15: test/widget/dashboard_widget_test.dart: Screen Integration Widget Tests ProfileScreen shows live device telemetry and location without user account or logout
+00:01 +16: test/widget/dashboard_widget_test.dart: Screen Integration Widget Tests HistoryScreen displays telemetry rows and CSV export dialog
+<span class="ok">00:02 +17: All tests passed!</span></div>
+  </div>
+</body>
+</html>

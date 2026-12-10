@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_constants.dart';
 import '../../core/constants/app_text_styles.dart';
 
 class WaterStatusRulesScreen extends StatelessWidget {
@@ -30,7 +31,7 @@ class WaterStatusRulesScreen extends StatelessWidget {
                 ),
               ),
               Text(
-                'KJA 01 - Pondok 1',
+                '${AppConstants.deviceName} • ${AppConstants.deviceLocationShort}',
                 style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant),
               ),
             ],
@@ -47,7 +48,7 @@ class WaterStatusRulesScreen extends StatelessWidget {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       title: const Text('Informasi Standar Air'),
                       content: const Text(
-                        'Standar baku mutu air mengacu pada SNI Budidaya Perikanan dan rekomendasi Kementerian Kelautan dan Perikanan (KKP) untuk KJA Teluk Hurun.',
+                        'Standar baku mutu air mengacu pada SNI Budidaya Perikanan dan rekomendasi Kementerian Kelautan dan Perikanan (KKP) untuk KJA Kampung Madong, Tanjungpinang.',
                       ),
                       actions: [
                         TextButton(
@@ -123,7 +124,7 @@ class WaterStatusRulesScreen extends StatelessWidget {
                     const Icon(Icons.sensors_rounded, size: 16, color: AppColors.primary),
                     const SizedBox(width: 6),
                     Text(
-                      'Sinkronisasi otomatis ke Gateway LoRa KJA-01',
+                      'Sinkronisasi otomatis ke Gateway LoRa ${AppConstants.deviceName}',
                       style: AppTextStyles.labelSm(color: AppColors.primary).copyWith(
                         fontWeight: FontWeight.w600,
                       ),

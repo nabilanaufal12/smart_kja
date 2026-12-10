@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bukti Phase 4 Quality Engineering & RC1 — SMART KJA</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 14mm 14mm 15mm 14mm;
+    }
+
+    :root {
+      --primary: #0057cd;
+      --primary-light: #e8f1ff;
+      --safe: #0f8a4b;
+      --safe-bg: #e7f6ee;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --surface: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background: #ffffff;
+      margin: 0;
+      padding: 0;
+      font-size: 10.2pt;
+      line-height: 1.48;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 8px 4px;
+    }
+
+    .cover-header {
+      background: linear-gradient(135deg, #003e96 0%, #0057cd 60%, #0d6efd 100%);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 14px;
+    }
+
+    .cover-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .cover-header h1 {
+      margin: 0 0 6px 0;
+      font-size: 17pt;
+      line-height: 1.25;
+      font-weight: 800;
+    }
+
+    .cover-sub {
+      margin: 0;
+      font-size: 9.8pt;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .meta-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+
+    .meta-box h3 {
+      margin: 0 0 6px 0;
+      font-size: 9pt;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--primary);
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 9.2pt;
+      margin-bottom: 3px;
+    }
+
+    .meta-label {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .meta-val {
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 10px;
+      background: #ffffff;
+      text-align: center;
+    }
+
+    .kpi-card.ok {
+      border-color: #86efac;
+      background: var(--safe-bg);
+    }
+
+    .kpi-title {
+      font-size: 8pt;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .kpi-value {
+      font-size: 13pt;
+      font-weight: 800;
+      color: var(--safe);
+      margin: 4px 0 2px 0;
+    }
+
+    .kpi-sub {
+      font-size: 8pt;
+      color: var(--muted);
+    }
+
+    h2 {
+      font-size: 12pt;
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 4px;
+      margin: 16px 0 8px 0;
+      break-after: avoid;
+    }
+
+    h3 {
+      font-size: 10.3pt;
+      color: var(--ink);
+      margin: 10px 0 5px 0;
+      break-after: avoid;
+    }
+
+    p, ul, ol {
+      margin: 4px 0 8px 0;
+    }
+
+    ul, ol {
+      padding-left: 18px;
+    }
+
+    li {
+      margin-bottom: 3px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 12px 0;
+      font-size: 9pt;
+    }
+
+    thead {
+      display: table-header-group;
+    }
+
+    tr {
+      break-inside: avoid;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      background: #eff6ff;
+      color: #0f294a;
+      font-weight: 700;
+      font-size: 8.7pt;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #fafcff;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 7.8pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .badge-pass {
+      background: var(--safe-bg);
+      color: var(--safe);
+      border: 1px solid #86efac;
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid #fcd34d;
+    }
+
+    .badge-info {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #93c5fd;
+    }
+
+    code {
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 8.6pt;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 4px;
+      color: #0f172a;
+    }
+
+    pre {
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 8.2pt;
+      line-height: 1.4;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 6px 0 10px 0;
+      break-inside: avoid;
+    }
+
+    .section-card {
+      break-inside: avoid;
+    }
+
+    .note-box {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 9pt;
+      margin: 6px 0 10px 0;
+      break-inside: avoid;
+    }
+
+    .footer-sign {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 8.5pt;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .page-break {
+      break-before: page;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- COVER / HEADER -->
+    <div class="cover-header">
+      <div class="cover-tag">D.5 Rubrik Phase 4 • Quality Engineering &amp; Release Candidate (Bobot MK 20%)</div>
+      <h1>BUKTI PELAKSANAAN PHASE 4 &amp; RELEASE CANDIDATE 1 (RC1)</h1>
+      <p class="cover-sub">
+        Proyek <strong>SMART KJA</strong> — Sistem Monitoring Kualitas Air Keramba Jaring Apung Berbasis IoT &amp; Firebase Real-Time
+      </p>
+    </div>
+
+    <div class="meta-grid">
+      <div class="meta-box">
+        <h3>Identitas Proyek &amp; Rilis</h3>
+        <div class="meta-row"><span class="meta-label">Nama Aplikasi</span><span class="meta-val">SMART KJA (com.smartkja.smart_kja)</span></div>
+        <div class="meta-row"><span class="meta-label">Versi Rilis (RC1)</span><span class="meta-val">1.0.0-rc.1+2 (Build 2)</span></div>
+        <div class="meta-row"><span class="meta-label">Lokasi Node Pantau</span><span class="meta-val">Node KJA-01 • Kampung Madong, Tanjungpinang</span></div>
+        <div class="meta-row"><span class="meta-label">Backend Real-Time</span><span class="meta-val">Firebase RTDB (smart-kja-nabil)</span></div>
+        <div class="meta-row"><span class="meta-label">Tanggal Verifikasi</span><span class="meta-val">10 Desember 2026</span></div>
+      </div>
+      <div class="meta-box">
+        <h3>Kelompok 2 — Teknik Informatika UMRAH</h3>
+        <div class="meta-row"><span class="meta-label">1. Yehezkiel Alman Siambaton</span><span class="meta-val">2401020110</span></div>
+        <div class="meta-row"><span class="meta-label">2. Nabil</span><span class="meta-val">2401020073</span></div>
+        <div class="meta-row"><span class="meta-label">3. Balqis Manisa</span><span class="meta-val">2401020069</span></div>
+        <div class="meta-row"><span class="meta-label">4. Annisa Darmawan</span><span class="meta-val">2401020087</span></div>
+        <div class="meta-row"><span class="meta-label">5. Rauf Hidayat</span><span class="meta-val">2401020057</span></div>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card ok">
+        <div class="kpi-title">Static Analyzer</div>
+        <div class="kpi-value">0 Issues</div>
+        <div class="kpi-sub">flutter analyze (6.3s)</div>
+      </div>
+      <div class="kpi-card ok">
+        <div class="kpi-title">Automated Tests</div>
+        <div class="kpi-value">17 / 17 Lulus</div>
+        <div class="kpi-sub">Unit, ViewModel &amp; Widget</div>
+      </div>
+      <div class="kpi-card ok">
+        <div class="kpi-title">Signature Scheme</div>
+        <div class="kpi-value">VERIFIES (v2)</div>
+        <div class="kpi-sub">Signed Keystore RC1</div>
+      </div>
+      <div class="kpi-card ok">
+        <div class="kpi-title">Target Perangkat</div>
+        <div class="kpi-value">RC1 Terpasang</div>
+        <div class="kpi-sub">APK &amp; AAB Terverifikasi</div>
+      </div>
+    </div>
+
+    <!-- RINGKASAN PEMETAAN RUBRIK -->
+    <h2>1. Ringkasan Pemenuhan Rubrik D.5 Phase 4</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 24%;">Indikator Rubrik</th>
+          <th style="width: 8%;">Bobot</th>
+          <th style="width: 14%;">Status</th>
+          <th>Bukti Nyata yang Dihasilkan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Automated Testing &amp; Defect Resolution</strong></td>
+          <td>30%</td>
+          <td><span class="badge badge-pass">Lulus (17/17)</span></td>
+          <td>3 suite uji otomatis (model, ViewModel, widget/screen) + penyelesaian 5 defect kritis (<code>DEF-01</code> s.d. <code>DEF-05</code>).</td>
+        </tr>
+        <tr>
+          <td><strong>Code Quality &amp; Refactoring</strong></td>
+          <td>20%</td>
+          <td><span class="badge badge-pass">0 Issues</span></td>
+          <td>Arsitektur MVVM, penghapusan coupling Auth tidak terpakai, sentralisasi <code>AppConstants</code>, dan <code>flutter analyze</code> bersih (0 peringatan).</td>
+        </tr>
+        <tr>
+          <td><strong>Performance &amp; Accessibility</strong></td>
+          <td>15%</td>
+          <td><span class="badge badge-pass">Diterapkan</span></td>
+          <td>Isolasi <code>RepaintBoundary</code> pada grafik, cache-first startup, <code>Semantics</code> untuk TalkBack, <code>tooltip</code>, dan guard font-scale.</td>
+        </tr>
+        <tr>
+          <td><strong>Security Review MASVS-lite</strong></td>
+          <td>15%</td>
+          <td><span class="badge badge-pass">Terdokumentasi</span></td>
+          <td><code>allowBackup="false"</code>, <code>usesCleartextTraffic="false"</code>, release keystore di-exclude dari Git, serta rekomendasi hardening RTDB Rules.</td>
+        </tr>
+        <tr>
+          <td><strong>Release Build &amp; Documentation</strong></td>
+          <td>20%</td>
+          <td><span class="badge badge-pass">RC1 Ready</span></td>
+          <td>Signed <code>app-release.apk</code> &amp; <code>app-release.aab</code> versi <code>1.0.0-rc.1+2</code>, Release Notes, verifikasi <code>apksigner</code>, dan terpasang di HP uji.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- SECTION 2: TESTING & DEFECT RESOLUTION -->
+    <h2>2. Automated Testing &amp; Defect Resolution (Bobot 30%)</h2>
+    <h3>2.1 Daftar Cakupan Pengujian Otomatis (17 Test Cases)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 26%;">Berkas Uji</th>
+          <th style="width: 12%;">Jumlah</th>
+          <th>Skenario Pengujian yang Diverifikasi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>test/widget_test.dart</code><br><span style="color:#64748b;font-size:8pt;">Model &amp; Formatter</span></td>
+          <td><span class="badge badge-pass">4 Lulus</span></td>
+          <td>
+            1) Parsing <code>WaterStatusExtension.fromString</code> (<code>AMAN</code>, <code>WASPADA</code>, <code>BAHAYA</code>, <code>null</code>).<br>
+            2) Parsing payload Firebase RTDB ke <code>SensorData.fromMap</code>.<br>
+            3) Format angka desimal koma Indonesia (<code>DateFormatter.formatDecimal</code>).<br>
+            4) Deteksi RTC tidak terkalibrasi tahun <code>2000</code> (<code>isUncalibratedRTC</code>).
+          </td>
+        </tr>
+        <tr>
+          <td><code>test/unit/viewmodels_test.dart</code><br><span style="color:#64748b;font-size:8pt;">Unit &amp; ViewModel</span></td>
+          <td><span class="badge badge-pass">8 Lulus</span></td>
+          <td>
+            5) Validasi kesegaran data <code>SensorData.isFresh</code> (&lt; 20 mnt vs &gt; 20 mnt).<br>
+            6) Invarian urutan logika ambang batas di <code>AppConstants</code>.<br>
+            7) Format umur data relatif pada <code>DateFormatter.formatFreshness</code>.<br>
+            8) <code>DashboardViewModel</code>: pemuatan cache, pengisian sparkline, delta tren nyata (<code>+7,2 °C</code>), dan pemicu <code>hazardTriggerCount</code> saat event <code>BAHAYA</code> masuk.<br>
+            9) <code>DashboardViewModel</code>: fallback ke mode offline saat stream error.<br>
+            10) <code>HistoryViewModel</code>: filter rentang tanggal, reset filter, dan format CSV.<br>
+            11) <code>ChartViewModel</code>: hitung Min/Avg/Max serta pergantian parameter (Suhu/DO).<br>
+            12) <code>SettingsViewModel</code>: persistensi <code>ThemeMode</code>, sakelar alarm, dan <code>recordFeeding</code> di <code>SharedPreferences</code>.
+          </td>
+        </tr>
+        <tr>
+          <td><code>test/widget/dashboard_widget_test.dart</code><br><span style="color:#64748b;font-size:8pt;">Widget &amp; Screen UI</span></td>
+          <td><span class="badge badge-pass">5 Lulus</span></td>
+          <td>
+            13) <code>StatusBannerCard</code>: rendering 3 status (<code>AMAN</code>, <code>WASPADA</code>, <code>BAHAYA</code>) &amp; aksi tap.<br>
+            14) <code>SensorCard</code>: format desimal Indonesia &amp; penanganan aman sparkline &lt; 2 titik.<br>
+            15) <code>DashboardScreen</code> + <code>FakeSensorRepository</code>: label Kampung Madong, kartu sensor, tombol <em>Semua Data</em>, dan pencatatan pakan <em>Catat</em>.<br>
+            16) <code>ProfileScreen</code>: verifikasi tampilan <em>Status Alat &amp; Lokasi</em> tunggal (RSSI, baterai, tegangan, firmware real-time) tanpa akun/logout.<br>
+            17) <code>HistoryScreen</code>: daftar riwayat telemetri &amp; pembukaan dialog <em>Ekspor Data CSV</em>.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>2.2 Cuplikan Log Aktual Eksekusi Test (<code>docs/evidence/flutter_test.txt</code>)</h3>
+<pre>00:00 +0: /home/mizuuu/develop/smart_kja/test/widget_test.dart: Smart KJA Water Quality & Model Tests WaterStatus parsing from string matches firmware expectations
+...
+00:01 +14: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Screen Integration Widget Tests DashboardScreen renders Kampung Madong, sensor cards, and records feeding
+00:02 +15: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Screen Integration Widget Tests ProfileScreen shows live device telemetry and location without user account or logout
+00:02 +16: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Screen Integration Widget Tests HistoryScreen displays telemetry rows and CSV export dialog
+00:02 +17: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: (tearDownAll)
+00:02 +17: All tests passed!</pre>
+
+    <h3>2.3 Penyelesaian Bug Kritis (Defect Resolution)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 10%;">ID</th>
+          <th style="width: 26%;">Temuan / Defect</th>
+          <th style="width: 30%;">Akar Masalah</th>
+          <th>Perbaikan yang Dilakukan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>DEF-01</strong></td>
+          <td>Body <strong>Beranda</strong> &amp; AppBar <strong>Riwayat</strong> tampil putih kosong</td>
+          <td><code>AppTheme</code> menetapkan <code>minimumSize: Size(double.infinity, 48)</code> yang memicu error <code>BoxConstraints forces an infinite width</code> saat tombol berada di dalam <code>Row</code>.</td>
+          <td>Mengubah default <code>minimumSize</code> pada <code>lib/core/theme/app_theme.dart</code> ke <code>Size(64, 48)</code> dan memberi ukuran eksplisit pada tombol di <code>Row</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>DEF-02</strong></td>
+          <td>Build Release berisiko gagal mengakses jaringan Firebase</td>
+          <td><code>android/app/src/main/AndroidManifest.xml</code> belum memiliki izin <code>INTERNET</code> (sebelumnya hanya ada di manifest debug/profile).</td>
+          <td>Menambahkan <code>&lt;uses-permission android:name="android.permission.INTERNET"/&gt;</code> di manifest utama.</td>
+        </tr>
+        <tr>
+          <td><strong>DEF-03</strong></td>
+          <td>Format tanggal Indonesia memicu error locale saat startup</td>
+          <td><code>initializeDateFormatting('id_ID', null)</code> belum dipanggil pada inisialisasi aplikasi.</td>
+          <td>Menambahkan inisialisasi locale <code>id_ID</code> sebelum <code>runApp</code> di <code>lib/main.dart</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>DEF-04</strong></td>
+          <td>Header <code>ONLINE</code> tetap menyala walau data sudah kedaluwarsa</td>
+          <td>Belum membedakan status koneksi stream dengan umur timestamp sensor (<code>isFresh</code>) serta scope variabel <code>isLive</code>.</td>
+          <td>Memisahkan indikator menjadi <code>LIVE</code> (&lt; 20 mnt), <code>STANDBY / DATA LAMA</code> (&gt; 20 mnt), dan <code>OFFLINE</code> (mode cache).</td>
+        </tr>
+        <tr>
+          <td><strong>DEF-05</strong></td>
+          <td>Assertion <code>ListTile background color or ink splashes may be invisible</code> (tertangkap widget test)</td>
+          <td><code>ListTile</code>/<code>SwitchListTile</code> pada menu pengaturan <code>ProfileScreen</code> dibungkus <code>Container</code> berwarna tanpa widget <code>Material</code>.</td>
+          <td>Membungkus daftar pengaturan dengan <code>Material(clipBehavior: Clip.antiAlias)</code>, menghapus warna background <code>BoxDecoration</code> luar, dan menyelaraskan label versi footer.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- SECTION 3 & 4: CODE QUALITY + PERFORMANCE & ACCESSIBILITY -->
+    <div class="page-break"></div>
+    <h2>3. Code Quality &amp; Refactoring (Bobot 20%)</h2>
+    <ul>
+      <li><strong>Arsitektur MVVM Terstruktur:</strong> Pemisahan tanggung jawab jelas antara <code>data/models</code>, <code>data/services</code>, <code>data/repositories</code>, <code>viewmodels</code>, dan <code>views</code>, memungkinkan unit/widget testing memakai <code>FakeSensorRepository</code> tanpa ketergantungan jaringan Firebase.</li>
+      <li><strong>Pemangkasan Coupling yang Tidak Terpakai:</strong> Sesuai kebutuhan sistem pemantauan tunggal tanpa akun pengguna, dependensi <code>AuthViewModel</code> dan <code>AuthRepository</code> dihapus dari <code>MultiProvider</code> di <code>lib/main.dart</code>, alur masuk langsung diarahkan dari <code>SplashScreen</code> ke <code>MainNavigationScreen</code>, dan tab ke-4 direfaktor menjadi status alat &amp; lokasi (<code>ProfileScreen</code>).</li>
+      <li><strong>Konsolidasi Konstanta Domain:</strong> Identitas node tunggal dan lokasi dipusatkan pada <code>AppConstants</code> (<code>deviceName</code>, <code>deviceLocation</code>, <code>deviceLocationShort</code>, <code>deviceCoverage</code>) agar seragam di seluruh layar.</li>
+      <li><strong>Static Analysis (<code>docs/evidence/flutter_analyze.txt</code>):</strong> Aturan <code>package:flutter_lints/flutter.yaml</code> aktif di <code>analysis_options.yaml</code> dengan hasil bersih:</li>
+    </ul>
+<pre>Analyzing smart_kja...
+No issues found! (ran in 6.3s)</pre>
+
+    <h2>4. Performance &amp; Accessibility (Bobot 15%)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 24%;">Aspek Audit</th>
+          <th>Tindakan Perbaikan Nyata pada Kode</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Isolasi Repaint Grafik</strong></td>
+          <td>Membungkus widget grafik <code>LineChart</code> pada <code>SensorCard</code> (<code>lib/views/dashboard/widgets/sensor_card.dart</code>), <code>StatusBannerCard</code>, dan <code>ChartScreen</code> (<code>lib/views/chart/chart_screen.dart</code>) dengan <code>RepaintBoundary</code> agar pembaruan stream sensor real-time tidak memicu <em>repaint</em> seluruh daftar layar.</td>
+        </tr>
+        <tr>
+          <td><strong>Optimasi Startup &amp; Cache-First</strong></td>
+          <td>Menghapus stream listener autentikasi dari <code>main.dart</code> dan menerapkan muat snapshot lokal dari <code>LocalStorageService</code> di <code>DashboardViewModel</code> sebelum respons jaringan tiba (<em>instant first-paint</em>).</td>
+        </tr>
+        <tr>
+          <td><strong>Screen Reader (TalkBack)</strong></td>
+          <td>Menambahkan widget <code>Semantics</code> deskriptif pada <code>StatusBannerCard</code>, <code>SensorCard</code>, dan grafik tren <code>ChartScreen</code>, serta menambahkan <code>tooltip</code> pada tombol ikon di AppBar.</td>
+        </tr>
+        <tr>
+          <td><strong>Font Scaling &amp; Ergonomi Lapangan</strong></td>
+          <td>Menggunakan <code>Flexible</code> dan <code>TextOverflow.ellipsis</code> pada kartu metrik <code>SensorCard</code> dan header Beranda agar tidak terjadi <em>overflow</em> saat ukuran font sistem diperbesar, serta opsi Tema Terang/Gelap/Sistem di tab Perangkat.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- SECTION 5: SECURITY REVIEW -->
+    <h2>5. Security Review — Checklist MASVS-lite (Bobot 15%)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 22%;">Domain MASVS-lite</th>
+          <th style="width: 22%;">Area Pemeriksaan</th>
+          <th>Hasil Pemeriksaan &amp; Mitigasi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>MASVS-STORAGE</strong></td>
+          <td>Penyimpanan Lokal &amp; Backup</td>
+          <td><code>android:allowBackup="false"</code> diterapkan pada <code>AndroidManifest.xml</code> sehingga data <code>SharedPreferences</code> tidak dapat diekstrak melalui ADB backup. Tidak ada kredensial/token rahasia yang disimpan di aplikasi mobile.</td>
+        </tr>
+        <tr>
+          <td><strong>MASVS-NETWORK</strong></td>
+          <td>Keamanan Transport Data</td>
+          <td><code>android:usesCleartextTraffic="false"</code> aktif pada <code>AndroidManifest.xml</code>. Seluruh komunikasi menuju Firebase RTDB (<code>https://smart-kja-nabil-default-rtdb.asia-southeast1.firebasedatabase.app</code>) terenkripsi HTTPS/TLS.</td>
+        </tr>
+        <tr>
+          <td><strong>MASVS-CODE / SIGNING</strong></td>
+          <td>Integritas &amp; Rahasia Signing</td>
+          <td>Release APK &amp; AAB ditandatangani dengan keystore rilis lokal (<code>smart_kja_release.jks</code> + <code>android/key.properties</code>) yang dikecualikan dari repositori Git melalui <code>.gitignore</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>MASVS-AUTH / BACKEND</strong></td>
+          <td>Kontrol Akses Firebase RTDB</td>
+          <td><strong>Temuan Demo:</strong> Rules RTDB sementara mengizinkan <code>.write: true</code> agar Web Simulator tanpa server backend dapat mengirim data dummy saat demo offline.<br><strong>Mitigasi Pasca-Demo:</strong> Terapkan aturan terautentikasi &amp; validasi tipe data pada node <code>monitoring</code> dan <code>history</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Rekomendasi Hardening Firebase RTDB Rules (Pasca-Demo)</h3>
+<pre>{
+  "rules": {
+    "monitoring": {
+      ".read": true,
+      ".write": "auth != null",
+      ".validate": "newData.hasChildren(['suhu', 'do', 'turbidity', 'jarak', 'status', 'waktu']) && newData.child('suhu').isNumber() && newData.child('do').isNumber() && newData.child('turbidity').isNumber()"
+    },
+    "history": {
+      ".read": true,
+      ".write": "auth != null"
+    }
+  }
+}</pre>
+
+    <!-- SECTION 6: RELEASE BUILD & DEMO PROOF -->
+    <h2>6. Release Build RC1, Tanda Tangan Digital, &amp; Bukti Pemasangan (Bobot 20%)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 28%;">Item Release Candidate 1</th>
+          <th>Detail &amp; Hasil Verifikasi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Versioning (<code>pubspec.yaml</code>)</strong></td>
+          <td><code>1.0.0-rc.1+2</code> (<code>versionName: 1.0.0-rc.1</code>, <code>versionCode: 2</code>).</td>
+        </tr>
+        <tr>
+          <td><strong>Signed Release APK</strong></td>
+          <td><code>build/app/outputs/flutter-apk/app-release.apk</code> — ukuran <code>488M</code>, ditandatangani dengan alias <code>smartkja_rc1</code> (RSA 2048-bit).</td>
+        </tr>
+        <tr>
+          <td><strong>Signed App Bundle (AAB)</strong></td>
+          <td><code>build/app/outputs/bundle/release/app-release.aab</code> — ukuran <code>133M</code>, selesai dibangun oleh Gradle <code>:app:bundleRelease</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>Catatan Toolchain NDK</strong></td>
+          <td>Folder NDK host (<code>28.2.13676358</code>) tidak memiliki biner <code>llvm-strip</code>, sehingga <code>build.gradle.kts</code> dikonfigurasi dengan <code>keepDebugSymbols.add("**/*.so")</code> dan <code>ndk.debugSymbolLevel = "NONE"</code>. Kedua artefak tetap ditandatangani penuh oleh release keystore.</td>
+        </tr>
+        <tr>
+          <td><strong>Pemasangan ke HP Uji (ADB)</strong></td>
+          <td>Terpasang sukses di perangkat Android uji (<code>adb uninstall</code> versi debug lama &rarr; <code>adb install app-release.apk</code> menghasilkan <code>Success</code> &rarr; peluncuran launcher <code>Events injected: 1</code>).</td>
+        </tr>
+        <tr>
+          <td><strong>Layanan Web &amp; Simulator Demo</strong></td>
+          <td>Aplikasi Web: <code>https://smart-kja-nabil.web.app</code><br>Simulator Data Dummy Real-Time: <code>https://smart-kja-nabil.web.app/simulator</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Log Verifikasi Signature APK (<code>docs/evidence/apk_signature.txt</code>)</h3>
+<pre>Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1</pre>
+
+    <h3>Pembagian Penjelasan Demo Phase 4 (Kelompok 2)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 28%;">Anggota</th>
+          <th style="width: 26%;">Fokus Indikator</th>
+          <th>Poin Penjelasan Saat Demo / Konsultasi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Nabil (2401020073)</strong></td>
+          <td>Release Build RC1 &amp; Live Demo (20%)</td>
+          <td>Demo APK RC1 di HP + Web Simulator real-time, versioning <code>1.0.0-rc.1+2</code>, signing keystore, dan indikator status <code>LIVE</code>/<code>STANDBY</code>/<code>OFFLINE</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>Balqis Manisa (2401020069)</strong></td>
+          <td>Testing &amp; Defect Resolution (30%)</td>
+          <td>Cakupan 17 automated tests (model, ViewModel, widget/screen) dan penyelesaian defect <code>DEF-01</code> s.d. <code>DEF-05</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>Annisa Darmawan (2401020087)</strong></td>
+          <td>Code Quality &amp; Refactoring (20%)</td>
+          <td>Arsitektur MVVM, penyederhanaan alur tunggal Kampung Madong tanpa login akun, konsolidasi <code>AppConstants</code>, dan hasil bersih <code>flutter analyze</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>Rauf Hidayat (2401020057)</strong></td>
+          <td>Performance &amp; Accessibility (15%)</td>
+          <td>Isolasi <code>RepaintBoundary</code> pada grafik, cache-first startup, <code>Semantics</code> untuk TalkBack, <code>tooltip</code>, dan proteksi font-scaling.</td>
+        </tr>
+        <tr>
+          <td><strong>Yehezkiel Alman S. (2401020110)</strong></td>
+          <td>Security Review MASVS-lite (15%)</td>
+          <td>Proteksi <code>allowBackup="false"</code>, <code>usesCleartextTraffic="false"</code>, pemisahan keystore di <code>.gitignore</code>, serta hardening Firebase RTDB Rules.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="footer-sign">
+      <span>SMART KJA • Pemrograman Perangkat Bergerak — Teknik Informatika UMRAH</span>
+      <span>Dokumen Bukti Phase 4 (RC1 v1.0.0-rc.1+2) • 10 Desember 2026</span>
+    </div>
+  </div>
+</body>
+</html>

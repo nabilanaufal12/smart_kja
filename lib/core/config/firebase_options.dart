@@ -19,29 +19,29 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyCiyGkS2vfvWJutNR1S2kgtP2xIdLzUfK8',
-    appId: '1:102938475610:web:abcdef1234567890',
-    messagingSenderId: '102938475610',
-    projectId: 'monitoring-tambak-smart-kja',
+    apiKey: 'AIzaSyBVEqRiQ80k65RpVrUjPsC0N7lzMYu7YHA',
+    appId: '1:767683297919:web:705189ca41b120fda4f54a',
+    messagingSenderId: '767683297919',
+    projectId: 'smart-kja-nabil',
     databaseURL:
-        'https://monitoring-tambak-smart-kja-default-rtdb.asia-southeast1.firebasedatabase.app',
+        'https://smart-kja-nabil-default-rtdb.asia-southeast1.firebasedatabase.app',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyCiyGkS2vfvWJutNR1S2kgtP2xIdLzUfK8',
-    appId: '1:102938475610:android:abcdef1234567890',
-    messagingSenderId: '102938475610',
-    projectId: 'monitoring-tambak-smart-kja',
+    apiKey: 'AIzaSyAv7auneCNCayahUe3feaPXOLOpXOqrcXo',
+    appId: '1:767683297919:android:39fadddc48dac0d7a4f54a',
+    messagingSenderId: '767683297919',
+    projectId: 'smart-kja-nabil',
     databaseURL:
-        'https://monitoring-tambak-smart-kja-default-rtdb.asia-southeast1.firebasedatabase.app',
+        'https://smart-kja-nabil-default-rtdb.asia-southeast1.firebasedatabase.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyCiyGkS2vfvWJutNR1S2kgtP2xIdLzUfK8',
-    appId: '1:102938475610:ios:abcdef1234567890',
-    messagingSenderId: '102938475610',
-    projectId: 'monitoring-tambak-smart-kja',
+    apiKey: 'AIzaSyBVEqRiQ80k65RpVrUjPsC0N7lzMYu7YHA',
+    appId: '1:767683297919:web:705189ca41b120fda4f54a',
+    messagingSenderId: '767683297919',
+    projectId: 'smart-kja-nabil',
     databaseURL:
-        'https://monitoring-tambak-smart-kja-default-rtdb.asia-southeast1.firebasedatabase.app',
+        'https://smart-kja-nabil-default-rtdb.asia-southeast1.firebasedatabase.app',
   );
 }

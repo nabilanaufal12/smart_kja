@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import '../core/utils/date_formatter.dart';
 import '../data/models/sensor_data.dart';
 import '../data/repositories/sensor_repository.dart';
 
@@ -12,10 +13,16 @@ class DashboardViewModel extends ChangeNotifier {
   bool _isOffline = false;
   String? _errorMessage;
 
-  // Mini sparklines data (last 6 points)
-  List<double> _tempSparkline = [28.0, 28.2, 28.4, 28.3, 28.6, 28.5];
-  List<double> _doSparkline = [6.5, 6.7, 6.6, 6.9, 6.7, 6.8];
-  List<double> _turbiditySparkline = [10.0, 11.5, 12.0, 11.8, 12.5, 12.0];
+  // Mini sparklines data (up to 6 chronological points)
+  List<double> _tempSparkline = [];
+  List<double> _doSparkline = [];
+  List<double> _turbiditySparkline = [];
+  String? _lastSparklineTimestamp;
+
+  // Hazard notification trigger tracking
+  WaterStatus? _previousStatus;
+  String? _lastHazardTimestamp;
+  int _hazardTriggerCount = 0;
 
   DashboardViewModel(this._sensorRepository) {
     _initData();
@@ -25,52 +32,83 @@ class DashboardViewModel extends ChangeNotifier {
   bool get isLoading => _isLoading;
   bool get isOffline => _isOffline;
   String? get errorMessage => _errorMessage;
+  int get hazardTriggerCount => _hazardTriggerCount;
 
   List<double> get tempSparkline => _tempSparkline;
   List<double> get doSparkline => _doSparkline;
   List<double> get turbiditySparkline => _turbiditySparkline;
 
+  double get tempDelta => _calcDelta(_tempSparkline);
+  double get doDelta => _calcDelta(_doSparkline);
+  double get turbidityDelta => _calcDelta(_turbiditySparkline);
+
+  double _calcDelta(List<double> series) {
+    if (series.length < 2) return 0.0;
+    return series.last - series[series.length - 2];
+  }
+
+  String formatTrendDelta(double delta, String unit, {int fractionDigits = 1}) {
+    if (_tempSparkline.length < 2 && _doSparkline.length < 2) {
+      return 'Menunggu tren';
+    }
+    final threshold = fractionDigits >= 2 ? 0.01 : 0.05;
+    if (delta.abs() < threshold) {
+      return 'Stabil (±0 $unit)';
+    }
+    final sign = delta > 0 ? '+' : '-';
+    final formatted = DateFormatter.formatDecimal(delta.abs(), fractionDigits: fractionDigits);
+    return '$sign$formatted $unit dr sblmnya';
+  }
+
   Future<void> _initData() async {
-    // 1. Try to load cached data first for instant display (NFR-01, FR-11)
+    // 1. Load cached snapshot first for instant display
     final cached = _sensorRepository.getCachedSensorData();
     if (cached != null) {
-      _sensorData = cached;
-      _isLoading = false;
-      _updateSparklines(cached);
-      notifyListeners();
+      _applyIncomingData(cached, fromStream: false);
     }
 
-    // 2. Fetch latest snapshot immediately via get() for guaranteed loading
+    // 2. Seed sparklines from recent /history entries
+    await _seedSparklinesFromHistory();
+
+    // 3. Fetch latest /monitoring snapshot directly
     try {
       final latest = await _sensorRepository.getLatestMonitoringData();
       if (latest != null) {
-        _sensorData = latest;
-        _isLoading = false;
         _isOffline = false;
         _errorMessage = null;
-        _updateSparklines(latest);
-        notifyListeners();
+        _applyIncomingData(latest, fromStream: false);
       }
     } catch (e) {
       debugPrint('Init monitoring fetch error: $e');
     }
 
-    // 3. Fallback baseline if still null so dashboard is never empty
-    if (_sensorData == null) {
-      _sensorData = const SensorData(
-        suhu: 30.69,
-        doValue: 4.02,
-        turbidity: 100.0,
-        jarak: 11.86,
-        status: WaterStatus.waspada,
-        waktu: '2026-08-28 14:32:48',
-      );
+    // 4. Ensure loading stops even if RTDB is temporarily empty
+    if (_isLoading) {
       _isLoading = false;
       notifyListeners();
     }
 
-    // 4. Listen to real-time stream
+    // 5. Subscribe to real-time stream
     _subscribeToStream();
+  }
+
+  Future<void> _seedSparklinesFromHistory() async {
+    try {
+      final history = await _sensorRepository.getHistory(limit: 6);
+      if (history.isEmpty) return;
+
+      // Chronological order (oldest -> newest)
+      final ordered = List<SensorData>.from(history)
+        ..sort((a, b) => a.waktu.compareTo(b.waktu));
+
+      _tempSparkline = ordered.map((e) => e.suhu).toList();
+      _doSparkline = ordered.map((e) => e.doValue).toList();
+      _turbiditySparkline = ordered.map((e) => e.turbidity).toList();
+      _lastSparklineTimestamp = ordered.last.waktu;
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Seed sparklines error: $e');
+    }
   }
 
   void _subscribeToStream() {
@@ -78,18 +116,12 @@ class DashboardViewModel extends ChangeNotifier {
     _streamSubscription = _sensorRepository.getMonitoringStream().listen(
       (data) {
         if (data != null) {
-          _sensorData = data;
           _isOffline = false;
-          _isLoading = false;
           _errorMessage = null;
-
-          // Update sparklines
-          _updateSparklines(data);
-          notifyListeners();
+          _applyIncomingData(data, fromStream: true);
         }
       },
       onError: (error) {
-        // Fallback to cache on error
         _isOffline = true;
         _errorMessage = 'Gagal menyambung ke server. Menampilkan data tersimpan.';
         _sensorData ??= _sensorRepository.getCachedSensorData();
@@ -99,10 +131,38 @@ class DashboardViewModel extends ChangeNotifier {
     );
   }
 
-  void _updateSparklines(SensorData data) {
-    _tempSparkline = [..._tempSparkline.skip(1), data.suhu];
-    _doSparkline = [..._doSparkline.skip(1), data.doValue];
-    _turbiditySparkline = [..._turbiditySparkline.skip(1), data.turbidity];
+  void _applyIncomingData(SensorData data, {required bool fromStream}) {
+    _sensorData = data;
+    _isLoading = false;
+
+    // Append to sparkline only if timestamp is new
+    if (_lastSparklineTimestamp != data.waktu) {
+      _tempSparkline = _appendPoint(_tempSparkline, data.suhu);
+      _doSparkline = _appendPoint(_doSparkline, data.doValue);
+      _turbiditySparkline = _appendPoint(_turbiditySparkline, data.turbidity);
+      _lastSparklineTimestamp = data.waktu;
+    }
+
+    // Trigger hazard counter on live stream transition or new BAHAYA reading
+    if (fromStream && data.status == WaterStatus.bahaya) {
+      final isNewEvent = _previousStatus != WaterStatus.bahaya ||
+          _lastHazardTimestamp != data.waktu;
+      if (isNewEvent) {
+        _hazardTriggerCount += 1;
+        _lastHazardTimestamp = data.waktu;
+      }
+    }
+    _previousStatus = data.status;
+
+    notifyListeners();
+  }
+
+  List<double> _appendPoint(List<double> list, double nextVal) {
+    final updated = [...list, nextVal];
+    if (updated.length > 6) {
+      return updated.sublist(updated.length - 6);
+    }
+    return updated;
   }
 
   Future<void> refresh() async {
@@ -111,11 +171,11 @@ class DashboardViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
+      await _seedSparklinesFromHistory();
       final latest = await _sensorRepository.getLatestMonitoringData();
       if (latest != null) {
-        _sensorData = latest;
         _isOffline = false;
-        _updateSparklines(latest);
+        _applyIncomingData(latest, fromStream: false);
       }
       _subscribeToStream();
     } catch (e) {

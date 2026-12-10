@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMART KJA — Simulator Data Dummy Realtime Firebase</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --primary: #0057cd;
+      --primary-dark: #003d94;
+      --primary-soft: #e8f0fe;
+      --surface: #f4f7fb;
+      --card: #ffffff;
+      --card-muted: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+
+      --safe: #10b981;
+      --safe-dark: #059669;
+      --safe-bg: #ecfdf5;
+
+      --warning: #f59e0b;
+      --warning-dark: #d97706;
+      --warning-bg: #fffbeb;
+
+      --danger: #ef4444;
+      --danger-dark: #dc2626;
+      --danger-bg: #fef2f2;
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--surface);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      padding: 24px 20px 56px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+    }
+
+    .topbar-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.18);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      backdrop-filter: blur(6px);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.875rem;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .dot.live {
+      background: #34d399;
+      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.25);
+      animation: pulse 1.6s infinite;
+    }
+
+    .dot.error {
+      background: #f87171;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.2); opacity: 0.7; }
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1100px;
+      margin: -34px auto 40px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 900px) {
+      .container {
+        grid-template-columns: 1.2fr 0.8fr;
+        align-items: start;
+      }
+      .full-span {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* Quick Trigger Buttons (AMAN / WASPADA / BAHAYA) */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 600px) {
+      .preset-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-preset {
+      border: 2px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 16px 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-family: inherit;
+    }
+
+    .btn-preset:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-preset:active {
+      transform: translateY(0);
+    }
+
+    .btn-preset:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid rgba(0, 87, 205, 0.35);
+      outline-offset: 2px;
+    }
+
+    .btn-preset.safe {
+      background: var(--safe-bg);
+      color: #065f46;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-preset.safe:hover {
+      box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.35);
+      border-color: var(--safe);
+    }
+
+    .btn-preset.warning {
+      background: var(--warning-bg);
+      color: #92400e;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-preset.warning:hover {
+      box-shadow: 0 8px 20px -6px rgba(245, 158, 11, 0.35);
+      border-color: var(--warning);
+    }
+
+    .btn-preset.danger {
+      background: var(--danger-bg);
+      color: #991b1b;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-preset.danger:hover {
+      box-shadow: 0 8px 20px -6px rgba(239, 68, 68, 0.35);
+      border-color: var(--danger);
+    }
+
+    .preset-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .preset-desc {
+      font-size: 0.78rem;
+      opacity: 0.85;
+    }
+
+    /* Auto Mode Box */
+    .auto-panel {
+      background: var(--card-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .auto-panel.active {
+      background: #eff6ff;
+      border-color: rgba(0, 87, 205, 0.4);
+    }
+
+    .auto-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .field select,
+    .field input[type="text"],
+    .field input[type="email"],
+    .field input[type="password"] {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .btn-primary,
+    .btn-auto,
+    .btn-outline {
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-auto {
+      background: var(--primary);
+      color: #ffffff;
+      min-height: 40px;
+    }
+
+    .btn-auto.running {
+      background: var(--danger);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: var(--card-muted);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+    }
+
+    /* Custom Sliders */
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .slider-box {
+      background: var(--card-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .slider-top span {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .slider-top strong {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Live Telemetry Display Card */
+    .status-banner {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .status-banner.AMAN { background: linear-gradient(135deg, var(--safe), var(--safe-dark)); }
+    .status-banner.WASPADA { background: linear-gradient(135deg, var(--warning), var(--warning-dark)); }
+    .status-banner.BAHAYA { background: linear-gradient(135deg, var(--danger), var(--danger-dark)); }
+
+    .status-banner h3 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .status-banner small {
+      display: block;
+      font-size: 0.78rem;
+      opacity: 0.92;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric-tile {
+      background: var(--card-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .metric-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .metric-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .json-preview {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      margin: 0;
+    }
+
+    /* Log List */
+    .log-list {
+      max-height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--card-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .badge.AMAN { background: var(--safe-bg); color: #065f46; }
+    .badge.WASPADA { background: var(--warning-bg); color: #92400e; }
+    .badge.BAHAYA { background: var(--danger-bg); color: #991b1b; }
+    .badge.ERR { background: #fee2e2; color: #991b1b; }
+
+    details {
+      margin-top: 12px;
+      border-top: 1px dashed var(--border);
+      padding-top: 12px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .auth-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+      align-items: end;
+    }
+
+    .feedback-bar {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      min-height: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🌊</div>
+        <div>
+          <h1>SMART KJA • IoT Data Simulator</h1>
+          <p>Generator Data Dummy Realtime ke Firebase RTDB • Lokasi: Kampung Madong, Tanjungpinang</p>
+        </div>
+      </div>
+      <div class="status-pill" id="connectionPill" role="status" aria-live="polite">
+        <span class="dot" id="connectionDot"></span>
+        <span id="connectionText">SIAP TERHUBUNG</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Left Column: Controls -->
+    <section class="card" aria-labelledby="controlTitle">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="controlTitle">🎛️ Tombol Kontrol Kondisi Air</h2>
+          <p class="card-subtitle">Klik salah satu tombol untuk langsung mengirim status &amp; nilai sensor ke Firebase</p>
+        </div>
+        <button type="button" class="btn-outline" id="btnFetchNow">🔄 Baca Firebase</button>
+      </div>
+
+      <!-- 3 Status Buttons -->
+      <div class="preset-grid">
+        <button type="button" class="btn-preset safe" id="btnAman">
+          <span class="preset-badge">🟢 AMAN</span>
+          <span class="preset-desc">Suhu 28–31°C • DO ≥ 5.5 • Jernih &lt; 20 NTU</span>
+        </button>
+
+        <button type="button" class="btn-preset warning" id="btnWaspada">
+          <span class="preset-badge">🟡 WASPADA</span>
+          <span class="preset-desc">Suhu 32.5–34°C • DO 3.2–4.6 • Keruh 32–46 NTU</span>
+        </button>
+
+        <button type="button" class="btn-preset danger" id="btnBahaya">
+          <span class="preset-badge">🔴 BAHAYA</span>
+          <span class="preset-desc">Suhu &gt; 35.5°C • DO &lt; 2.4 • Sangat Keruh &gt; 65 NTU</span>
+        </button>
+      </div>
+
+      <!-- Auto Mode Panel -->
+      <div class="auto-panel" id="autoPanel">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:0.95rem;">⚡ Mode Otomatis (Realtime Stream)</strong>
+            <div style="font-size:0.8rem; color:var(--text-muted);" id="autoHint">
+              Aktifkan agar script mengirim data dummy terus-menerus seperti alat IoT asli.
+            </div>
+          </div>
+          <button type="button" class="btn-auto" id="btnAutoToggle">
+            ▶ Mulai Otomatis
+          </button>
+        </div>
+
+        <div class="auto-controls">
+          <div class="field">
+            <label for="autoPattern">Pola Simulasi Otomatis</label>
+            <select id="autoPattern">
+              <option value="cycle">Siklus: AMAN → WASPADA → BAHAYA</option>
+              <option value="drift" selected>Fluktuasi Realistis (Smooth Drift)</option>
+              <option value="safe_only">Stabil Aman (Variasi Kecil)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="autoInterval">Interval Kirim</label>
+            <select id="autoInterval">
+              <option value="2000">Setiap 2 Detik (Cepat)</option>
+              <option value="5000" selected>Setiap 5 Detik (Normal)</option>
+              <option value="10000">Setiap 10 Detik</option>
+              <option value="30000">Setiap 30 Detik</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="chkPushHistory" checked />
+          <span>Catat juga ke <code>/history</code> (agar Tab Riwayat &amp; Grafik di HP ikut terupdate)</span>
+        </label>
+      </div>
+
+      <!-- Custom Manual Sliders -->
+      <div style="margin-top:20px;">
+        <div class="card-header" style="margin-bottom:8px;">
+          <div>
+            <h3 class="card-title" style="font-size:0.98rem;">🎚️ Uji Nilai Sensor Manual (Custom)</h3>
+            <p class="card-subtitle">Geser slider untuk menguji kombinasi angka tertentu; status dihitung otomatis.</p>
+          </div>
+          <button type="button" class="btn-primary" id="btnSendCustom">📤 Kirim Custom</button>
+        </div>
+
+        <div class="sliders-grid">
+          <div class="slider-box">
+            <div class="slider-top">
+              <span>Suhu Air (°C)</span>
+              <strong id="valSuhu">29.4 °C</strong>
+            </div>
+            <input type="range" id="rangeSuhu" min="20" max="40" step="0.1" value="29.4" />
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-top">
+              <span>Oksigen Terlarut / DO (mg/L)</span>
+              <strong id="valDo">6.40 mg/L</strong>
+            </div>
+            <input type="range" id="rangeDo" min="0.5" max="10" step="0.05" value="6.40" />
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-top">
+              <span>Kekeruhan (NTU)</span>
+              <strong id="valTurbidity">14.0 NTU</strong>
+            </div>
+            <input type="range" id="rangeTurbidity" min="0" max="100" step="0.5" value="14.0" />
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-top">
+              <span>Jarak Node (m)</span>
+              <strong id="valJarak">11.8 m</strong>
+            </div>
+            <input type="range" id="rangeJarak" min="2" max="30" step="0.1" value="11.8" />
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-top">
+              <span>Sinyal LoRa / RSSI (dBm)</span>
+              <strong id="valRssi">-72 dBm</strong>
+            </div>
+            <input type="range" id="rangeRssi" min="-110" max="-50" step="1" value="-72" />
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-top">
+              <span>Baterai &amp; Solar Node (%)</span>
+              <strong id="valBattery">88 %</strong>
+            </div>
+            <input type="range" id="rangeBattery" min="5" max="100" step="1" value="88" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Optional Auth / Endpoint Settings -->
+      <details id="authDetails">
+        <summary>⚙️ Konfigurasi Endpoint &amp; Autentikasi Firebase (Wajib jika Rules write terkunci)</summary>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin:8px 0;">
+          Membaca data (<code>GET</code>) terbuka publik, namun menulis data (<code>PUT/POST</code>) dibatasi oleh Firebase Rules.
+          Pilih salah satu cara di bawah ini:
+        </p>
+        <div class="field" style="margin-bottom:10px;">
+          <label for="dbUrl">Firebase RTDB URL</label>
+          <input
+            type="text"
+            id="dbUrl"
+            value="https://smart-kja-nabil-default-rtdb.asia-southeast1.firebasedatabase.app"
+          />
+        </div>
+
+        <div class="auth-grid" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="dbSecret">Cara 1: Database Secret / Auth Token (dari Firebase / receiver.ino)</label>
+            <input type="password" id="dbSecret" placeholder="Tempel Database Secret / Token di sini" />
+          </div>
+          <button type="button" class="btn-outline" id="btnApplySecret">🔑 Simpan Token</button>
+        </div>
+
+        <div class="auth-grid">
+          <div class="field">
+            <label for="authEmail">Cara 2: Login Akun Firebase Auth (Email)</label>
+            <input type="email" id="authEmail" placeholder="email@tambak.com" />
+          </div>
+          <div class="field">
+            <label for="authPass">Password</label>
+            <input type="password" id="authPass" placeholder="••••••••" />
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-outline" id="btnFirebaseLogin">🔐 Login</button>
+            <button type="button" class="btn-outline" id="btnFirebaseSignup">🆕 Daftar</button>
+          </div>
+        </div>
+        <div class="feedback-bar" id="authStatus" style="margin-top:8px;"></div>
+      </details>
+    </section>
+
+    <!-- Right Column: Live Firebase Snapshot -->
+    <section class="card" aria-labelledby="liveTitle">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="liveTitle">📡 Data Aktif di Firebase</h2>
+          <p class="card-subtitle">Data ini yang sedang dibaca oleh aplikasi Flutter SMART KJA</p>
+        </div>
+      </div>
+
+      <div class="status-banner WASPADA" id="liveBanner">
+        <div>
+          <small>Status Kualitas Air</small>
+          <h3 id="liveStatus">MENUNGGU DATA...</h3>
+        </div>
+        <div style="text-align:right;">
+          <small>Waktu Sensor</small>
+          <strong id="liveWaktu" style="font-size:0.85rem;">-</strong>
+        </div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-tile">
+          <div class="metric-label">🌡️ Suhu Air</div>
+          <div class="metric-value" id="liveSuhu">- °C</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">💧 Dissolved Oxygen</div>
+          <div class="metric-value" id="liveDo">- mg/L</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">🌫️ Kekeruhan</div>
+          <div class="metric-value" id="liveTurbidity">- NTU</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">📡 Jarak Node</div>
+          <div class="metric-value" id="liveJarak">- m</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">📶 Sinyal LoRa (RSSI)</div>
+          <div class="metric-value" id="liveRssi">- dBm</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-label">🔋 Baterai &amp; Solar</div>
+          <div class="metric-value" id="liveBattery">- %</div>
+        </div>
+      </div>
+
+      <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-bottom:6px;">
+        Payload JSON (<code>/monitoring.json</code>):
+      </div>
+      <pre class="json-preview" id="jsonPreview">{}</pre>
+    </section>
+
+    <!-- Full-Width Log Section -->
+    <section class="card full-span" aria-labelledby="logTitle">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="logTitle">📜 Log Pengiriman API Realtime</h2>
+          <p class="card-subtitle" id="lastFeedback">Belum ada data dikirim dari sesi ini.</p>
+        </div>
+        <button type="button" class="btn-outline" id="btnClearLog">Bersihkan Log</button>
+      </div>
+
+      <div class="log-list" id="logList"></div>
+    </section>
+  </main>
+
+  <script>
+    // Firebase Web API key from lib/core/config/firebase_options.dart
+    const FIREBASE_API_KEY = "AIzaSyBVEqRiQ80k65RpVrUjPsC0N7lzMYu7YHA";
+
+    const els = {
+      dbUrl: document.getElementById("dbUrl"),
+      connectionDot: document.getElementById("connectionDot"),
+      connectionText: document.getElementById("connectionText"),
+      btnFetchNow: document.getElementById("btnFetchNow"),
+      btnAman: document.getElementById("btnAman"),
+      btnWaspada: document.getElementById("btnWaspada"),
+      btnBahaya: document.getElementById("btnBahaya"),
+      btnAutoToggle: document.getElementById("btnAutoToggle"),
+      autoPanel: document.getElementById("autoPanel"),
+      autoHint: document.getElementById("autoHint"),
+      autoPattern: document.getElementById("autoPattern"),
+      autoInterval: document.getElementById("autoInterval"),
+      chkPushHistory: document.getElementById("chkPushHistory"),
+      rangeSuhu: document.getElementById("rangeSuhu"),
+      rangeDo: document.getElementById("rangeDo"),
+      rangeTurbidity: document.getElementById("rangeTurbidity"),
+      rangeJarak: document.getElementById("rangeJarak"),
+      rangeRssi: document.getElementById("rangeRssi"),
+      rangeBattery: document.getElementById("rangeBattery"),
+      valSuhu: document.getElementById("valSuhu"),
+      valDo: document.getElementById("valDo"),
+      valTurbidity: document.getElementById("valTurbidity"),
+      valJarak: document.getElementById("valJarak"),
+      valRssi: document.getElementById("valRssi"),
+      valBattery: document.getElementById("valBattery"),
+      btnSendCustom: document.getElementById("btnSendCustom"),
+      authDetails: document.getElementById("authDetails"),
+      dbSecret: document.getElementById("dbSecret"),
+      btnApplySecret: document.getElementById("btnApplySecret"),
+      authEmail: document.getElementById("authEmail"),
+      authPass: document.getElementById("authPass"),
+      btnFirebaseLogin: document.getElementById("btnFirebaseLogin"),
+      btnFirebaseSignup: document.getElementById("btnFirebaseSignup"),
+      authStatus: document.getElementById("authStatus"),
+      liveBanner: document.getElementById("liveBanner"),
+      liveStatus: document.getElementById("liveStatus"),
+      liveWaktu: document.getElementById("liveWaktu"),
+      liveSuhu: document.getElementById("liveSuhu"),
+      liveDo: document.getElementById("liveDo"),
+      liveTurbidity: document.getElementById("liveTurbidity"),
+      liveJarak: document.getElementById("liveJarak"),
+      liveRssi: document.getElementById("liveRssi"),
+      liveBattery: document.getElementById("liveBattery"),
+      jsonPreview: document.getElementById("jsonPreview"),
+      logList: document.getElementById("logList"),
+      lastFeedback: document.getElementById("lastFeedback"),
+      btnClearLog: document.getElementById("btnClearLog"),
+    };
+
+    let autoTimerId = null;
+    let cycleIndex = 0;
+    let idToken = localStorage.getItem("smartkja_rtdb_token") || "";
+    if (idToken) {
+      els.dbSecret.value = idToken;
+      els.authStatus.textContent = "Token tersimpan ditemukan dan siap digunakan.";
+    }
+    let driftState = {
+      suhu: 29.2,
+      do: 6.3,
+      turbidity: 14.5,
+      jarak: 11.8,
+      rssi: -71,
+      battery: 88,
+      direction: 1,
+    };
+
+    const NODE_METADATA = {
+      nodeId: "ID01",
+      lokasi: "Kampung Madong, Tanjungpinang • Kepulauan Riau",
+      loraFreq: "433 MHz",
+      mac: "E4:65:B8:2A:11:0C",
+      firmware: "v2.4.1",
+    };
+
+    function batteryToVoltage(percent) {
+      return Number((3.40 + (Math.max(0, Math.min(100, percent)) / 100) * 0.80).toFixed(2));
+    }
+
+    function randBetween(min, max, decimals = 2) {
+      const val = min + Math.random() * (max - min);
+      return Number(val.toFixed(decimals));
+    }
+
+    // Format local datetime as "YYYY-MM-DD HH:mm:ss" matching receiver.ino & DateFormatter
+    function formatLocalTimestamp(date = new Date()) {
+      const pad = (n) => String(n).padStart(2, "0");
+      return (
+        `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ` +
+        `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+      );
+    }
+
+    // Threshold logic matching AppConstants in Flutter app
+    function computeWaterStatus(suhu, doVal, turbidity) {
+      const isDanger =
+        suhu < 25.0 ||
+        suhu > 35.0 ||
+        doVal < 2.5 ||
+        turbidity > 50.0;
+
+      if (isDanger) return "BAHAYA";
+
+      const isWarning =
+        (suhu >= 25.0 && suhu < 27.0) ||
+        (suhu > 32.0 && suhu <= 35.0) ||
+        (doVal >= 2.5 && doVal < 5.0) ||
+        (turbidity > 25.0 && turbidity <= 50.0);
+
+      if (isWarning) return "WASPADA";
+
+      return "AMAN";
+    }
+
+    function generatePresetPayload(targetStatus) {
+      let suhu, doVal, turbidity, jarak, rssi, battery;
+
+      if (targetStatus === "AMAN") {
+        suhu = randBetween(28.0, 31.2, 2);
+        doVal = randBetween(5.6, 7.6, 2);
+        turbidity = randBetween(7.0, 19.5, 1);
+        jarak = randBetween(10.2, 12.6, 2);
+        rssi = Math.round(randBetween(-74, -64, 0));
+        battery = Math.round(randBetween(82, 96, 0));
+      } else if (targetStatus === "WASPADA") {
+        // Choose realistic warning profile
+        const variant = Math.random();
+        if (variant < 0.5) {
+          suhu = randBetween(32.3, 34.4, 2);
+          doVal = randBetween(3.4, 4.7, 2);
+          turbidity = randBetween(30.0, 46.0, 1);
+        } else {
+          suhu = randBetween(25.4, 26.7, 2);
+          doVal = randBetween(3.2, 4.6, 2);
+          turbidity = randBetween(28.0, 44.0, 1);
+        }
+        jarak = randBetween(11.0, 13.8, 2);
+        rssi = Math.round(randBetween(-87, -77, 0));
+        battery = Math.round(randBetween(45, 68, 0));
+      } else {
+        // BAHAYA
+        const highHeat = Math.random() < 0.7;
+        suhu = highHeat ? randBetween(35.4, 38.2, 2) : randBetween(22.5, 24.5, 2);
+        doVal = randBetween(1.2, 2.35, 2);
+        turbidity = randBetween(62.0, 96.0, 1);
+        jarak = randBetween(13.5, 16.5, 2);
+        rssi = Math.round(randBetween(-103, -91, 0));
+        battery = Math.round(randBetween(16, 32, 0));
+      }
+
+      return {
+        ...NODE_METADATA,
+        battery: battery,
+        do: doVal,
+        jarak: jarak,
+        rssi: rssi,
+        status: targetStatus,
+        suhu: suhu,
+        turbidity: turbidity,
+        voltage: batteryToVoltage(battery),
+        waktu: formatLocalTimestamp(),
+      };
+    }
+
+    function generateNextAutoPayload() {
+      const pattern = els.autoPattern.value;
+
+      if (pattern === "cycle") {
+        const states = ["AMAN", "WASPADA", "BAHAYA"];
+        const chosen = states[cycleIndex % states.length];
+        cycleIndex += 1;
+        return generatePresetPayload(chosen);
+      }
+
+      if (pattern === "safe_only") {
+        return generatePresetPayload("AMAN");
+      }
+
+      // Smooth Drift mode: gradually changes values across AMAN -> WASPADA -> BAHAYA and back
+      driftState.suhu = Number((driftState.suhu + driftState.direction * randBetween(0.3, 0.9, 2)).toFixed(2));
+      driftState.do = Number((driftState.do - driftState.direction * randBetween(0.25, 0.65, 2)).toFixed(2));
+      driftState.turbidity = Number((driftState.turbidity + driftState.direction * randBetween(4.0, 11.0, 1)).toFixed(1));
+      driftState.jarak = Number(Math.max(8.0, Math.min(18.0, driftState.jarak + randBetween(-0.4, 0.4, 2))).toFixed(2));
+      driftState.rssi = Math.round(Math.max(-105, Math.min(-62, driftState.rssi - driftState.direction * randBetween(1, 4, 0))));
+      driftState.battery = Math.round(Math.max(20, Math.min(98, driftState.battery - driftState.direction * randBetween(1, 3, 0))));
+
+      if (driftState.suhu >= 36.8 || driftState.do <= 1.8 || driftState.turbidity >= 85) {
+        driftState.direction = -1;
+      } else if (driftState.suhu <= 28.2 || driftState.do >= 6.8 || driftState.turbidity <= 12) {
+        driftState.direction = 1;
+      }
+
+      driftState.suhu = Math.max(24.0, Math.min(37.5, driftState.suhu));
+      driftState.do = Math.max(1.4, Math.min(7.5, driftState.do));
+      driftState.turbidity = Math.max(8.0, Math.min(95.0, driftState.turbidity));
+
+      const status = computeWaterStatus(driftState.suhu, driftState.do, driftState.turbidity);
+
+      return {
+        ...NODE_METADATA,
+        battery: driftState.battery,
+        do: driftState.do,
+        jarak: driftState.jarak,
+        rssi: driftState.rssi,
+        status: status,
+        suhu: driftState.suhu,
+        turbidity: driftState.turbidity,
+        voltage: batteryToVoltage(driftState.battery),
+        waktu: formatLocalTimestamp(),
+      };
+    }
+
+    function getBaseUrl() {
+      return els.dbUrl.value.trim().replace(/\/+$/, "");
+    }
+
+    function withAuth(url) {
+      if (!idToken) return url;
+      const sep = url.includes("?") ? "&" : "?";
+      return `${url}${sep}auth=${encodeURIComponent(idToken)}`;
+    }
+
+    function setConnectionState(state, text) {
+      els.connectionDot.className = "dot" + (state === "live" ? " live" : state === "error" ? " error" : "");
+      els.connectionText.textContent = text;
+    }
+
+    function renderLiveSnapshot(data) {
+      if (!data) return;
+      const status = String(data.status || "AMAN").toUpperCase();
+
+      els.liveBanner.className = `status-banner ${status}`;
+      els.liveStatus.textContent = status;
+      els.liveWaktu.textContent = data.waktu || "-";
+
+      els.liveSuhu.textContent = `${Number(data.suhu ?? 0).toFixed(2)} °C`;
+      els.liveDo.textContent = `${Number(data.do ?? 0).toFixed(2)} mg/L`;
+      els.liveTurbidity.textContent = `${Number(data.turbidity ?? 0).toFixed(1)} NTU`;
+      els.liveJarak.textContent = `${Number(data.jarak ?? 0).toFixed(2)} m`;
+      els.liveRssi.textContent = `${Number(data.rssi ?? -72)} dBm`;
+      els.liveBattery.textContent = `${Number(data.battery ?? 88)}% (${Number(data.voltage ?? 4.12).toFixed(2)}V)`;
+
+      els.jsonPreview.textContent = JSON.stringify(data, null, 2);
+
+      // Sync custom sliders so users see current values
+      if (typeof data.suhu === "number") {
+        els.rangeSuhu.value = data.suhu;
+        els.valSuhu.textContent = `${data.suhu.toFixed(1)} °C`;
+      }
+      if (typeof data.do === "number") {
+        els.rangeDo.value = data.do;
+        els.valDo.textContent = `${data.do.toFixed(2)} mg/L`;
+      }
+      if (typeof data.turbidity === "number") {
+        els.rangeTurbidity.value = data.turbidity;
+        els.valTurbidity.textContent = `${data.turbidity.toFixed(1)} NTU`;
+      }
+      if (typeof data.jarak === "number") {
+        els.rangeJarak.value = data.jarak;
+        els.valJarak.textContent = `${data.jarak.toFixed(1)} m`;
+      }
+      if (typeof data.rssi === "number") {
+        els.rangeRssi.value = data.rssi;
+        els.valRssi.textContent = `${Math.round(data.rssi)} dBm`;
+      }
+      if (typeof data.battery === "number") {
+        els.rangeBattery.value = data.battery;
+        els.valBattery.textContent = `${Math.round(data.battery)} %`;
+      }
+    }
+
+    function appendLog(entry) {
+      const row = document.createElement("div");
+      row.className = "log-item";
+
+      const left = document.createElement("div");
+      left.style.display = "flex";
+      left.style.alignItems = "center";
+      left.style.gap = "8px";
+      left.style.flexWrap = "wrap";
+
+      const badge = document.createElement("span");
+      badge.className = `badge ${entry.ok ? entry.status : "ERR"}`;
+      badge.textContent = entry.ok ? entry.status : "GAGAL";
+
+      const text = document.createElement("span");
+      text.textContent = entry.message;
+
+      left.appendChild(badge);
+      left.appendChild(text);
+
+      const time = document.createElement("span");
+      time.style.color = "var(--text-muted)";
+      time.style.fontSize = "0.78rem";
+      time.textContent = entry.time;
+
+      row.appendChild(left);
+      row.appendChild(time);
+      els.logList.prepend(row);
+
+      while (els.logList.children.length > 40) {
+        els.logList.removeChild(els.logList.lastChild);
+      }
+    }
+
+    async function sendDummyData(payload, sourceLabel) {
+      const baseUrl = getBaseUrl();
+      setConnectionState("live", "MENGIRIM...");
+
+      try {
+        // 1. Update /monitoring.json (real-time dashboard node)
+        const monitoringRes = await fetch(withAuth(`${baseUrl}/monitoring.json`), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        if (!monitoringRes.ok) {
+          const errBody = await monitoringRes.text();
+          throw new Error(`HTTP ${monitoringRes.status}: ${errBody}`);
+        }
+
+        // 2. Optionally push to /history.json so Riwayat & Grafik tabs update
+        let historyNote = "";
+        if (els.chkPushHistory.checked) {
+          const histRes = await fetch(withAuth(`${baseUrl}/history.json`), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          if (histRes.ok) {
+            historyNote = " + /history";
+          }
+        }
+
+        renderLiveSnapshot(payload);
+        setConnectionState("live", autoTimerId ? "AUTO LIVE AKTIF" : "TERKIRIM");
+
+        const summary = `[${sourceLabel}] Suhu ${payload.suhu}°C • DO ${payload.do} mg/L • Keruh ${payload.turbidity} NTU (/monitoring${historyNote})`;
+        els.lastFeedback.textContent = `Terakhir dikirim (${payload.waktu}): ${payload.status}`;
+        appendLog({
+          ok: true,
+          status: payload.status,
+          message: summary,
+          time: payload.waktu,
+        });
+      } catch (err) {
+        setConnectionState("error", "KONEKSI GAGAL");
+        const isAuthErr = String(err.message).includes("401") || String(err.message).toLowerCase().includes("permission");
+        if (isAuthErr) {
+          els.authDetails.open = true;
+          if (autoTimerId !== null) {
+            stopAutoMode();
+            setConnectionState("error", "BUTUH AUTH");
+          }
+        }
+        const hint = isAuthErr
+          ? `Firebase Rules menolak write (${err.message}) — masukkan Database Secret / Login Auth di panel Konfigurasi.`
+          : err.message;
+        els.lastFeedback.textContent = `Gagal kirim: ${hint}`;
+        appendLog({
+          ok: false,
+          status: "ERR",
+          message: hint,
+          time: formatLocalTimestamp(),
+        });
+      }
+    }
+
+    async function fetchLatestFromFirebase() {
+      const baseUrl = getBaseUrl();
+      setConnectionState("live", "MEMBACA...");
+      try {
+        const res = await fetch(withAuth(`${baseUrl}/monitoring.json`));
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        renderLiveSnapshot(data);
+        setConnectionState("live", autoTimerId ? "AUTO LIVE AKTIF" : "TERHUBUNG");
+        els.lastFeedback.textContent = data
+          ? `Data aktif berhasil dibaca dari Firebase (${data.waktu || "-"})`
+          : "Database baru masih kosong — klik AMAN / WASPADA / BAHAYA untuk mulai mengirim data!";
+      } catch (err) {
+        setConnectionState("error", "GAGAL BACA");
+        els.lastFeedback.textContent = `Gagal membaca Firebase: ${err.message}`;
+      }
+    }
+
+    async function authenticateFirebase(mode) {
+      const email = els.authEmail.value.trim();
+      const password = els.authPass.value;
+      if (!email || !password) {
+        els.authStatus.textContent = "Masukkan email dan password terlebih dahulu.";
+        return;
+      }
+
+      const endpoint = mode === "signup" ? "accounts:signUp" : "accounts:signInWithPassword";
+      els.authStatus.textContent = mode === "signup"
+        ? "Sedang mendaftarkan akun baru..."
+        : "Sedang login ke Firebase Auth...";
+
+      try {
+        const res = await fetch(
+          `https://identitytoolkit.googleapis.com/v1/${endpoint}?key=${FIREBASE_API_KEY}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password, returnSecureToken: true }),
+          }
+        );
+        const body = await res.json();
+        if (!res.ok) {
+          throw new Error(body?.error?.message || `HTTP ${res.status}`);
+        }
+        idToken = body.idToken;
+        localStorage.setItem("smartkja_rtdb_token", idToken);
+        els.authStatus.textContent = `Berhasil (${body.email}). Token aktif — silakan klik AMAN / WASPADA / BAHAYA lagi!`;
+      } catch (err) {
+        els.authStatus.textContent = `Gagal: ${err.message}`;
+      }
+    }
+
+    function applyDatabaseSecret() {
+      const token = els.dbSecret.value.trim();
+      if (!token) {
+        idToken = "";
+        localStorage.removeItem("smartkja_rtdb_token");
+        els.authStatus.textContent = "Token dikosongkan.";
+        return;
+      }
+      idToken = token;
+      localStorage.setItem("smartkja_rtdb_token", idToken);
+      els.authStatus.textContent = "Database Secret / Token disimpan. Silakan klik tombol AMAN / WASPADA / BAHAYA untuk mencoba kirim!";
+    }
+
+    function stopAutoMode() {
+      if (autoTimerId !== null) {
+        clearInterval(autoTimerId);
+        autoTimerId = null;
+      }
+      els.btnAutoToggle.classList.remove("running");
+      els.btnAutoToggle.textContent = "▶ Mulai Otomatis";
+      els.autoPanel.classList.remove("active");
+      els.autoHint.textContent = "Aktifkan agar script mengirim data dummy terus-menerus seperti alat IoT asli.";
+      setConnectionState("idle", "AUTO BERHENTI");
+    }
+
+    function startAutoMode() {
+      stopAutoMode();
+      const intervalMs = Number(els.autoInterval.value);
+
+      els.btnAutoToggle.classList.add("running");
+      els.btnAutoToggle.textContent = "⏹ Hentikan Otomatis";
+      els.autoPanel.classList.add("active");
+      els.autoHint.textContent = `Berjalan otomatis setiap ${intervalMs / 1000} detik (${els.autoPattern.selectedOptions[0].text}).`;
+
+      // Send immediately on start, then on interval
+      sendDummyData(generateNextAutoPayload(), "OTOMATIS");
+      autoTimerId = setInterval(() => {
+        sendDummyData(generateNextAutoPayload(), "OTOMATIS");
+      }, intervalMs);
+    }
+
+    // Event bindings
+    els.btnAman.addEventListener("click", () => sendDummyData(generatePresetPayload("AMAN"), "TOMBOL AMAN"));
+    els.btnWaspada.addEventListener("click", () => sendDummyData(generatePresetPayload("WASPADA"), "TOMBOL WASPADA"));
+    els.btnBahaya.addEventListener("click", () => sendDummyData(generatePresetPayload("BAHAYA"), "TOMBOL BAHAYA"));
+
+    els.btnAutoToggle.addEventListener("click", () => {
+      if (autoTimerId !== null) {
+        stopAutoMode();
+      } else {
+        startAutoMode();
+      }
+    });
+
+    els.autoInterval.addEventListener("change", () => {
+      if (autoTimerId !== null) {
+        startAutoMode();
+      }
+    });
+
+    // Custom slider live labels
+    function bindSlider(inputEl, outputEl, suffix, digits) {
+      inputEl.addEventListener("input", () => {
+        outputEl.textContent = `${Number(inputEl.value).toFixed(digits)} ${suffix}`;
+      });
+    }
+    bindSlider(els.rangeSuhu, els.valSuhu, "°C", 1);
+    bindSlider(els.rangeDo, els.valDo, "mg/L", 2);
+    bindSlider(els.rangeTurbidity, els.valTurbidity, "NTU", 1);
+    bindSlider(els.rangeJarak, els.valJarak, "m", 1);
+    bindSlider(els.rangeRssi, els.valRssi, "dBm", 0);
+    bindSlider(els.rangeBattery, els.valBattery, "%", 0);
+
+    els.btnSendCustom.addEventListener("click", () => {
+      const suhu = Number(els.rangeSuhu.value);
+      const doVal = Number(els.rangeDo.value);
+      const turbidity = Number(els.rangeTurbidity.value);
+      const jarak = Number(els.rangeJarak.value);
+      const rssi = Math.round(Number(els.rangeRssi.value));
+      const battery = Math.round(Number(els.rangeBattery.value));
+      const status = computeWaterStatus(suhu, doVal, turbidity);
+
+      sendDummyData(
+        {
+          ...NODE_METADATA,
+          battery: battery,
+          do: doVal,
+          jarak: jarak,
+          rssi: rssi,
+          status: status,
+          suhu: suhu,
+          turbidity: turbidity,
+          voltage: batteryToVoltage(battery),
+          waktu: formatLocalTimestamp(),
+        },
+        "CUSTOM MANUAL"
+      );
+    });
+
+    els.btnFetchNow.addEventListener("click", fetchLatestFromFirebase);
+    els.btnApplySecret.addEventListener("click", applyDatabaseSecret);
+    els.btnFirebaseLogin.addEventListener("click", () => authenticateFirebase("login"));
+    els.btnFirebaseSignup.addEventListener("click", () => authenticateFirebase("signup"));
+    els.btnClearLog.addEventListener("click", () => {
+      els.logList.innerHTML = "";
+    });
+
+    // Initial read on page load
+    fetchLatestFromFirebase();
+  </script>
+</body>
+</html>

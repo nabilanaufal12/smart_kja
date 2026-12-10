@@ -38,8 +38,11 @@ class SensorCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final formattedValue = DateFormatter.formatDecimal(value, fractionDigits: fractionDigits);
 
-    return Container(
-      width: double.infinity,
+    return Semantics(
+      container: true,
+      label: '$label, nilai $formattedValue $unit, status $statusChip, $safeRange',
+      child: Container(
+        width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainer,
@@ -132,26 +135,34 @@ class SensorCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               // Value and Unit
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text(
-                    formattedValue,
-                    style: AppTextStyles.displayLg().copyWith(
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.8,
+              Flexible(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        formattedValue,
+                        style: AppTextStyles.displayLg().copyWith(
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.8,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    unit,
-                    style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant).copyWith(
-                      fontWeight: FontWeight.w600,
+                    const SizedBox(width: 6),
+                    Text(
+                      unit,
+                      style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant).copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
 
               // Sparkline Chart & Trend Subtitle
               Column(
@@ -160,10 +171,19 @@ class SensorCard extends StatelessWidget {
                   SizedBox(
                     width: 110,
                     height: 32,
-                    child: sparklineData.isEmpty
-                        ? const SizedBox()
-                        : LineChart(
-                            LineChartData(
+                    child: sparklineData.length < 2
+                        ? Center(
+                            child: Container(
+                              height: 2,
+                              decoration: BoxDecoration(
+                                color: accentColor.withValues(alpha: 0.25),
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                          )
+                        : RepaintBoundary(
+                            child: LineChart(
+                              LineChartData(
                               gridData: const FlGridData(show: false),
                               titlesData: const FlTitlesData(show: false),
                               borderData: FlBorderData(show: false),
@@ -197,6 +217,7 @@ class SensorCard extends StatelessWidget {
                               ],
                             ),
                           ),
+                        ),
                   ),
                   if (trendSubtitle.isNotEmpty) ...[
                     const SizedBox(height: 4),
@@ -212,6 +233,7 @@ class SensorCard extends StatelessWidget {
             ],
           ),
         ],
+      ),
       ),
     );
   }

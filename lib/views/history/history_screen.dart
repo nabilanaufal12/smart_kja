@@ -45,11 +45,11 @@ class HistoryScreen extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: Row(
+        title: const Row(
           children: [
-            const Icon(Icons.table_view_rounded, color: AppColors.primary),
-            const SizedBox(width: 8),
-            const Text('Ekspor Data CSV'),
+            Icon(Icons.table_view_rounded, color: AppColors.primary),
+            SizedBox(width: 8),
+            Text('Ekspor Data CSV'),
           ],
         ),
         content: Column(
@@ -127,6 +127,7 @@ class HistoryScreen extends StatelessWidget {
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
                   elevation: 0,
+                  minimumSize: const Size(0, 36),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),

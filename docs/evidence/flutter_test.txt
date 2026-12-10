@@ -1,0 +1,55 @@
+Resolving dependencies...
+Downloading packages...
+  _flutterfire_internals 1.3.77 (1.4.0 available)
+  code_assets 1.2.1 (2.2.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  equatable 2.1.0 (3.0.0 available)
+  firebase_auth 6.7.0 (7.1.0 available)
+  firebase_auth_platform_interface 9.1.0 (9.2.0 available)
+  firebase_auth_web 6.3.0 (6.4.0 available)
+  firebase_core 4.15.0 (5.2.0 available)
+  firebase_core_platform_interface 8.1.1 (8.2.0 available)
+  firebase_core_web 3.12.0 (4.2.0 available)
+  firebase_database 12.6.0 (13.1.0 available)
+  firebase_database_platform_interface 0.4.0+7 (0.4.3+10 available)
+  firebase_database_web 0.2.7+14 (0.2.10+17 available)
+  fl_chart 1.2.0 (1.3.2 available)
+! flutter_lints 6.0.0 (overridden)
+  google_fonts 6.3.3 (9.0.0 available)
+  hooks 2.0.2 (2.2.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.3 (1.19.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+! path_provider_android 2.2.23 (overridden) (2.3.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  shared_preferences_android 2.4.28 (2.5.5 available)
+  shared_preferences_foundation 2.5.7 (2.6.2 available)
+  test_api 0.7.12 (0.7.16 available)
+  vector_math 2.4.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+28 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/mizuuu/develop/smart_kja/test/widget_test.dart
+00:00 +0: /home/mizuuu/develop/smart_kja/test/widget_test.dart: Smart KJA Water Quality & Model Tests WaterStatus parsing from string matches firmware expectations
+00:00 +1: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: (setUpAll)
+00:00 +2: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: (setUpAll)
+00:00 +3: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: (setUpAll)
+00:00 +4: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: (setUpAll)
+00:00 +4: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Core Widget Tests StatusBannerCard renders AMAN, WASPADA, BAHAYA states
+00:00 +5: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Core Widget Tests StatusBannerCard renders AMAN, WASPADA, BAHAYA states
+00:00 +6: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Core Widget Tests StatusBannerCard renders AMAN, WASPADA, BAHAYA states
+00:00 +7: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Core Widget Tests StatusBannerCard renders AMAN, WASPADA, BAHAYA states
+00:00 +8: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Core Widget Tests StatusBannerCard renders AMAN, WASPADA, BAHAYA states
+00:00 +9: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Core Widget Tests StatusBannerCard renders AMAN, WASPADA, BAHAYA states
+00:00 +10: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Core Widget Tests StatusBannerCard renders AMAN, WASPADA, BAHAYA states
+00:00 +11: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Core Widget Tests StatusBannerCard renders AMAN, WASPADA, BAHAYA states
+00:00 +12: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Core Widget Tests StatusBannerCard renders AMAN, WASPADA, BAHAYA states
+00:01 +13: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Core Widget Tests SensorCard renders metric and handles single-point sparkline
+00:01 +14: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Screen Integration Widget Tests DashboardScreen renders Kampung Madong, sensor cards, and records feeding
+00:01 +15: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Screen Integration Widget Tests ProfileScreen shows live device telemetry and location without user account or logout
+00:01 +16: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Screen Integration Widget Tests HistoryScreen displays telemetry rows and CSV export dialog
+00:02 +17: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: (tearDownAll)
+00:02 +17: All tests passed!

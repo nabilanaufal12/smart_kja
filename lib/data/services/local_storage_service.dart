@@ -47,4 +47,13 @@ class LocalStorageService {
   bool isNotificationEnabled() {
     return _prefs.getBool(AppConstants.keyNotificationEnabled) ?? true;
   }
+
+  // Last feeding record timestamp
+  Future<void> saveLastFeedingTime(String isoTimestamp) async {
+    await _prefs.setString(AppConstants.keyLastFeedingTime, isoTimestamp);
+  }
+
+  String? getLastFeedingTime() {
+    return _prefs.getString(AppConstants.keyLastFeedingTime);
+  }
 }

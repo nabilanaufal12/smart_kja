@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>SS 2 — Release Build, Signing, ADB Install, &amp; Web Deploy</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #0b1120;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      color: #e2e8f0;
+    }
+    .window {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .titlebar {
+      background: #1e293b;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #334155;
+      font-family: Inter, sans-serif;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .dots { display: flex; gap: 8px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot.r { background: #ef4444; }
+    .dot.y { background: #f59e0b; }
+    .dot.g { background: #10b981; }
+    .term {
+      padding: 18px 20px;
+      font-size: 12.6px;
+      line-height: 1.48;
+      white-space: pre-wrap;
+    }
+    .prompt { color: #38bdf8; font-weight: 700; }
+    .cmd { color: #f8fafc; font-weight: 700; }
+    .head { color: #93c5fd; font-weight: 700; }
+    .ok { color: #34d399; font-weight: 700; }
+    .dim { color: #94a3b8; }
+    .info { color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <div>Terminal — SMART KJA RC1: Signed Build, Signature Verify, ADB Install &amp; Hosting Deploy (10 Des 2026)</div>
+      <div style="width:44px;"></div>
+    </div>
+    <div class="term"><span class="head">📦 4. Mem-build Signed Release APK &amp; Signed Release AAB (v1.0.0-rc.1+2)...</span>
+Running Gradle task 'assembleRelease'...                           81.5s
+<span class="ok">✓ Built build/app/outputs/flutter-apk/app-release.apk (511.3MB)</span>
+Running Gradle task 'bundleRelease'...                             23.6s
+<span class="info">ℹ️ Catatan: Gradle :app:bundleRelease selesai menghasilkan AAB tanpa strip simbol debug (llvm-strip NDK lokal tidak tersedia).</span>
+
+<span class="ok">✅ Artefak Release Candidate 1 berhasil dibuat:</span>
+-rw-rw-r-- 1 mizuuu mizuuu 488M Dec 10 13:34 /home/mizuuu/develop/smart_kja/build/app/outputs/flutter-apk/app-release.apk
+-rw-rw-r-- 1 mizuuu mizuuu 133M Dec 10 13:34 /home/mizuuu/develop/smart_kja/build/app/outputs/bundle/release/app-release.aab
+
+<span class="head">🔏 Memverifikasi tanda tangan digital APK...</span>
+<span class="ok">Verifies</span>
+Verified using v1 scheme (JAR signing): false
+<span class="ok">Verified using v2 scheme (APK Signature Scheme v2): true</span>
+Verified using v3 scheme (APK Signature Scheme v3): false
+Number of signers: 1
+
+<span class="head">📲 Meng-install Signed Release APK (RC1) ke perangkat Android...</span>
+Performing Streamed Install
+<span class="ok">Success</span>
+<span class="dim">data="com.smartkja.smart_kja" | Events injected: 1</span>
+<span class="ok">🚀 SMART KJA RC1 terpasang dan siap didemokan!</span>
+<span class="dim">[ble: elapsed 178.975s (CPU 23.2%)] bash /home/mizuuu/develop/smart_kja/build_phase4_rc1.sh</span>
+
+<span class="prompt">smart_kja on main is 📦 v1.0.0-rc.1+2 ❯</span> <span class="cmd">npx -y firebase-tools@latest deploy --only hosting --project smart-kja-nabil --non-interactive</span>
+<span class="ok">✔  Success! Logged in as nabilxmia@gmail.com</span>
+i  hosting[smart-kja-nabil]: found 39 files in build/web
+<span class="ok">✔  hosting[smart-kja-nabil]: file upload complete
+✔  hosting[smart-kja-nabil]: version finalized
+✔  hosting[smart-kja-nabil]: release complete
+✔  Deploy complete!</span>
+Hosting URL: <span class="info">https://smart-kja-nabil.web.app</span>
+Simulator:   <span class="info">https://smart-kja-nabil.web.app/simulator</span>
+
+<span class="prompt">smart_kja on main is 📦 v1.0.0-rc.1+2 ❯</span> <span class="cmd">bash docs/generate_bukti_pdf.sh &amp;&amp; bash docs/generate_script_pdf.sh</span>
+<span class="ok">✅ -rw-rw-r-- 1 mizuuu mizuuu 335K Dec 10 13:40 /home/mizuuu/develop/smart_kja/docs/BUKTI_PHASE4_SMART_KJA.pdf
+✅ -rw-rw-r-- 1 mizuuu mizuuu 301K Dec 10 13:44 /home/mizuuu/develop/smart_kja/docs/SCRIPT_PRESENTASI_PHASE4.pdf</span></div>
+  </div>
+</body>
+</html>

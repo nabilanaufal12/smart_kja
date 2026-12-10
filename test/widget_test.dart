@@ -11,7 +11,7 @@ void main() {
       expect(WaterStatusExtension.fromString(null), WaterStatus.aman);
     });
 
-    test('SensorData.fromMap correctly parses values from Firebase RTDB format', () {
+    test('SensorData.fromMap correctly parses values and device telemetry from Firebase RTDB format', () {
       final map = {
         'suhu': 28.5,
         'do': 6.80,
@@ -19,6 +19,12 @@ void main() {
         'jarak': 45.2,
         'status': 'AMAN',
         'waktu': '2026-10-11 22:30:15',
+        'rssi': -84,
+        'battery': 62,
+        'voltage': 3.89,
+        'firmware': 'v2.5.0',
+        'loraFreq': '915 MHz',
+        'mac': 'AA:BB:CC:DD:EE:FF',
       };
 
       final data = SensorData.fromMap(map);
@@ -29,6 +35,12 @@ void main() {
       expect(data.jarak, 45.2);
       expect(data.status, WaterStatus.aman);
       expect(data.nodeId, 'ID01');
+      expect(data.rssi, -84);
+      expect(data.batteryPercent, 62);
+      expect(data.batteryVoltage, 3.89);
+      expect(data.firmwareVersion, 'v2.5.0');
+      expect(data.loraFreq, '915 MHz');
+      expect(data.macAddress, 'AA:BB:CC:DD:EE:FF');
     });
 
     test('DateFormatter handles Indonesian decimal comma formatting', () {

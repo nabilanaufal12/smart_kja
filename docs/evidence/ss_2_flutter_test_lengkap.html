@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>SS 2 — Automated Testing Lengkap (flutter test 17/17)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 20px; background: #0b1120; font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; color: #e2e8f0; }
+    .window { max-width: 1260px; margin: 0 auto; background: #0f172a; border: 1px solid #334155; border-radius: 12px; overflow: hidden; }
+    .titlebar { background: #1e293b; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #334155; font-family: Inter, sans-serif; font-size: 13px; color: #cbd5e1; }
+    .dots { display: flex; gap: 8px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .r { background: #ef4444; } .y { background: #f59e0b; } .g { background: #10b981; }
+    .summary-strip { background: #064e3b; color: #a7f3d0; padding: 8px 20px; font-family: Inter, sans-serif; font-size: 12.5px; font-weight: 700; display: flex; justify-content: space-between; border-bottom: 1px solid #065f46; }
+    .term { padding: 14px 20px; font-size: 11.4px; line-height: 1.44; white-space: pre-wrap; }
+    .head { color: #93c5fd; font-weight: 700; }
+    .ok { color: #34d399; font-weight: 700; }
+    .dim { color: #94a3b8; }
+    .time { color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <div>Terminal — SMART KJA Phase 4 (2/4): Automated Testing Lengkap — flutter test (17/17 Lulus)</div>
+      <div style="width:44px;"></div>
+    </div>
+    <div class="summary-strip">
+      <span>STATUS: 17 / 17 AUTOMATED TESTS PASSED (0 FAILED • 0 SKIPPED)</span>
+      <span>Durasi Eksekusi: 00:02 • Log: docs/evidence/flutter_test.txt</span>
+    </div>
+    <div class="term"><span class="head">🧪 2. Menjalankan seluruh automated tests (flutter test)...</span>
+<span class="dim">Resolving dependencies...
+Got dependencies! (28 packages have newer versions incompatible with dependency constraints.)</span>
+<span class="time">00:00 +0:</span> loading /home/mizuuu/develop/smart_kja/test/widget_test.dart
+<span class="time">00:00 +0:</span> /home/mizuuu/develop/smart_kja/test/widget_test.dart: Smart KJA Water Quality &amp; Model Tests WaterStatus parsing from string matches firmware expectations
+<span class="time">00:00 +1:</span> /home/mizuuu/develop/smart_kja/test/unit/viewmodels_test.dart: SensorData &amp; Threshold Invariants isFresh returns true for recent data and false for stale data
+<span class="time">00:00 +2:</span> /home/mizuuu/develop/smart_kja/test/widget_test.dart: Smart KJA Water Quality &amp; Model Tests SensorData.fromMap correctly parses values and device telemetry from Firebase RTDB format
+<span class="time">00:00 +3:</span> /home/mizuuu/develop/smart_kja/test/unit/viewmodels_test.dart: SensorData &amp; Threshold Invariants AppConstants thresholds maintain logical ordering
+<span class="time">00:00 +4:</span> /home/mizuuu/develop/smart_kja/test/widget_test.dart: Smart KJA Water Quality &amp; Model Tests DateFormatter handles Indonesian decimal comma formatting
+<span class="time">00:00 +5:</span> /home/mizuuu/develop/smart_kja/test/unit/viewmodels_test.dart: SensorData &amp; Threshold Invariants DateFormatter.formatFreshness formats relative ages properly
+<span class="time">00:00 +6:</span> /home/mizuuu/develop/smart_kja/test/widget_test.dart: Smart KJA Water Quality &amp; Model Tests DateFormatter gracefully detects uncalibrated RTC (Year 2000)
+<span class="time">00:00 +7:</span> /home/mizuuu/develop/smart_kja/test/unit/viewmodels_test.dart: DashboardViewModel Tests loads cached snapshot, seeds sparklines, and reacts to BAHAYA stream event
+<span class="time">00:00 +8:</span> /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: (setUpAll)
+<span class="time">00:00 +8:</span> /home/mizuuu/develop/smart_kja/test/unit/viewmodels_test.dart: DashboardViewModel Tests sets offline mode when stream emits error
+<span class="time">00:00 +9:</span> /home/mizuuu/develop/smart_kja/test/unit/viewmodels_test.dart: HistoryViewModel &amp; ChartViewModel Tests HistoryViewModel filters by date range and exports CSV
+<span class="time">00:00 +10:</span> /home/mizuuu/develop/smart_kja/test/unit/viewmodels_test.dart: HistoryViewModel &amp; ChartViewModel Tests ChartViewModel computes min, avg, max and switches parameter
+<span class="time">00:00 +11:</span> /home/mizuuu/develop/smart_kja/test/unit/viewmodels_test.dart: SettingsViewModel Persistence Tests persists theme mode, alarm toggle, and last feeding time
+<span class="time">00:00 +12:</span> /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Core Widget Tests StatusBannerCard renders AMAN, WASPADA, BAHAYA states
+<span class="time">00:01 +13:</span> /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Core Widget Tests SensorCard renders metric and handles single-point sparkline
+<span class="time">00:01 +14:</span> /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Screen Integration Widget Tests DashboardScreen renders Kampung Madong, sensor cards, and records feeding
+<span class="time">00:01 +15:</span> /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Screen Integration Widget Tests ProfileScreen shows live device telemetry and location without user account or logout
+<span class="time">00:01 +16:</span> /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Screen Integration Widget Tests HistoryScreen displays telemetry rows and CSV export dialog
+<span class="time">00:02 +17:</span> /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: (tearDownAll)
+<span class="ok">00:02 +17: All tests passed!</span></div>
+  </div>
+</body>
+</html>

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../core/constants/app_colors.dart';
+import '../viewmodels/chart_viewmodel.dart';
+import '../viewmodels/history_viewmodel.dart';
 import 'dashboard/dashboard_screen.dart';
 import 'history/history_screen.dart';
 import 'chart/chart_screen.dart';
@@ -15,19 +18,32 @@ class MainNavigationScreen extends StatefulWidget {
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _currentIndex = 0;
 
-  final List<Widget> _screens = const [
-    DashboardScreen(),
-    HistoryScreen(),
-    ChartScreen(),
-    ProfileScreen(),
-  ];
+  void _selectTab(int index) {
+    setState(() {
+      _currentIndex = index;
+    });
+
+    // Auto-sync History and Chart tabs when opened so new simulator/device readings appear immediately
+    if (index == 1) {
+      context.read<HistoryViewModel>().fetchHistory();
+    } else if (index == 2) {
+      context.read<ChartViewModel>().loadChartData();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final screens = [
+      DashboardScreen(onOpenHistory: () => _selectTab(1)),
+      const HistoryScreen(),
+      const ChartScreen(),
+      const ProfileScreen(),
+    ];
+
     return Scaffold(
       body: IndexedStack(
         index: _currentIndex,
-        children: _screens,
+        children: screens,
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
@@ -42,11 +58,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         ),
         child: BottomNavigationBar(
           currentIndex: _currentIndex,
-          onTap: (index) {
-            setState(() {
-              _currentIndex = index;
-            });
-          },
+          onTap: _selectTab,
           type: BottomNavigationBarType.fixed,
           backgroundColor: AppColors.surfaceContainer,
           selectedItemColor: AppColors.primary,
@@ -73,9 +85,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               label: 'Grafik',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.account_circle_outlined),
-              activeIcon: Icon(Icons.account_circle_rounded),
-              label: 'Profil',
+              icon: Icon(Icons.router_outlined),
+              activeIcon: Icon(Icons.router_rounded),
+              label: 'Perangkat',
             ),
           ],
         ),

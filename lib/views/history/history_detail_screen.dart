@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_constants.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../data/models/sensor_data.dart';
@@ -64,7 +65,7 @@ class HistoryDetailScreen extends StatelessWidget {
                 ),
               ),
               Text(
-                'KJA 01 - Pondok 1 • Danau Jatiluhur',
+                '${AppConstants.deviceName} • ${AppConstants.deviceLocationShort}',
                 style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant),
               ),
             ],
@@ -193,7 +194,7 @@ class HistoryDetailScreen extends StatelessWidget {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        '(ESP32 - Gateway LoRa Pondok 1)',
+                        '(ESP32 - Gateway LoRa ${AppConstants.deviceLocationShort})',
                         style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant).copyWith(fontSize: 11),
                         overflow: TextOverflow.ellipsis,
                       ),

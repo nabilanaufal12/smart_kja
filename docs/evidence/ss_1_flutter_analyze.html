@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>SS 1 — Ekstraksi Referensi &amp; Static Analysis (flutter analyze)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 20px; background: #0b1120; font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; color: #e2e8f0; }
+    .window { max-width: 1240px; margin: 0 auto; background: #0f172a; border: 1px solid #334155; border-radius: 12px; overflow: hidden; }
+    .titlebar { background: #1e293b; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #334155; font-family: Inter, sans-serif; font-size: 13px; color: #cbd5e1; }
+    .dots { display: flex; gap: 8px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .r { background: #ef4444; } .y { background: #f59e0b; } .g { background: #10b981; }
+    .term { padding: 16px 20px; font-size: 12px; line-height: 1.42; white-space: pre-wrap; }
+    .prompt { color: #38bdf8; font-weight: 700; }
+    .cmd { color: #f8fafc; font-weight: 700; }
+    .head { color: #93c5fd; font-weight: 700; }
+    .ok { color: #34d399; font-weight: 700; }
+    .dim { color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <div>Terminal — SMART KJA Phase 4 (1/4): Ekstraksi Referensi &amp; flutter analyze (10 Des 2026 13:32 WIB)</div>
+      <div style="width:44px;"></div>
+    </div>
+    <div class="term"><span class="prompt">~ ❯</span> <span class="cmd">bash /home/mizuuu/develop/smart_kja/build_phase4_rc1.sh</span>
+📦 Mengekstrak referensi PEMROGRAMAN_PERANGKAT_BERGERAK.zip ke docs/referensi_mk/...
+<span class="dim">total 188
+drwxrwxr-x 2 mizuuu mizuuu  4096 Dec 10 13:32 .
+drwxr-xr-x 4 mizuuu mizuuu  4096 Dec 10 13:23 ..
+-rw-rw-r-- 1 mizuuu mizuuu 96816 Dec 10 11:22 chat.md
+-rw-rw-r-- 1 mizuuu mizuuu 85612 Dec 10 11:22 chat.txt</span>
+
+<span class="head">🔍 1. Menjalankan flutter analyze...</span>
+<span class="dim">Resolving dependencies...
+Downloading packages...
+  _flutterfire_internals 1.3.77 (1.4.0 available)
+  code_assets 1.2.1 (2.2.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cupertino_icons 1.0.9 (2.0.0 available)
+  equatable 2.1.0 (3.0.0 available)
+  firebase_auth 6.7.0 (7.1.0 available)
+  firebase_auth_platform_interface 9.1.0 (9.2.0 available)
+  firebase_auth_web 6.3.0 (6.4.0 available)
+  firebase_core 4.15.0 (5.2.0 available)
+  firebase_core_platform_interface 8.1.1 (8.2.0 available)
+  firebase_core_web 3.12.0 (4.2.0 available)
+  firebase_database 12.6.0 (13.1.0 available)
+  firebase_database_platform_interface 0.4.0+7 (0.4.3+10 available)
+  firebase_database_web 0.2.7+14 (0.2.10+17 available)
+  fl_chart 1.2.0 (1.3.2 available)
+! flutter_lints 6.0.0 (overridden)
+  google_fonts 6.3.3 (9.0.0 available)
+  hooks 2.0.2 (2.2.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.3 (1.19.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+! path_provider_android 2.2.23 (overridden) (2.3.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  shared_preferences_android 2.4.28 (2.5.5 available)
+  shared_preferences_foundation 2.5.7 (2.6.2 available)
+  test_api 0.7.12 (0.7.16 available)
+  vector_math 2.4.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+28 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.</span>
+Analyzing smart_kja...
+<span class="ok">No issues found! (ran in 6.5s)</span></div>
+  </div>
+</body>
+</html>

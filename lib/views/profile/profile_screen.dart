@@ -3,65 +3,15 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../core/constants/app_constants.dart';
-import '../../viewmodels/auth_viewmodel.dart';
+import '../../core/utils/date_formatter.dart';
+import '../../core/utils/sensor_helpers.dart';
+import '../../data/models/water_status.dart';
+import '../../viewmodels/dashboard_viewmodel.dart';
 import '../../viewmodels/settings_viewmodel.dart';
-import '../auth/login_screen.dart';
 import 'water_status_rules_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
-
-  void _showLogoutDialog(BuildContext context, AuthViewModel authVm) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: AppColors.error.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.logout_rounded, color: AppColors.error, size: 24),
-            ),
-            const SizedBox(width: 12),
-            const Text('Keluar dari Akun?'),
-          ],
-        ),
-        content: const Text(
-          'Anda perlu masuk kembali untuk mengakses data monitoring tambak.',
-          style: TextStyle(fontSize: 14),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.error,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
-            onPressed: () async {
-              Navigator.pop(ctx);
-              await authVm.logout();
-              if (context.mounted) {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (_) => const LoginScreen()),
-                  (route) => false,
-                );
-              }
-            },
-            child: const Text('Keluar'),
-          ),
-        ],
-      ),
-    );
-  }
 
   void _showThemeSelector(BuildContext context, SettingsViewModel settingsVm) {
     showModalBottomSheet(
@@ -343,13 +293,30 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authVm = context.watch<AuthViewModel>();
+    final dashboardVm = context.watch<DashboardViewModel>();
     final settingsVm = context.watch<SettingsViewModel>();
-    final user = authVm.currentUser;
-
-    final displayName = user?.displayName ?? 'Bambang Sudirgo';
-    final email = user?.email ?? 'bambang.kja@tambakmodern.id';
-    final initial = displayName.isNotEmpty ? displayName[0].toUpperCase() : 'B';
+    final sensorData = dashboardVm.sensorData;
+    final isOnline = !dashboardVm.isOffline && sensorData != null;
+    final statusBadgeColor = isOnline ? AppColors.statusSafe : AppColors.statusWarning;
+    final waterStatus = sensorData?.status ?? WaterStatus.aman;
+    final waterStatusColor = SensorHelpers.getStatusColor(waterStatus);
+    final rssi = sensorData?.rssi ?? AppConstants.defaultRssi;
+    final rssiLabel = rssi >= -75 ? 'Kuat' : (rssi >= -90 ? 'Sedang' : 'Lemah');
+    final rssiColor = rssi >= -75
+        ? AppColors.statusSafe
+        : (rssi >= -90 ? AppColors.statusWarning : AppColors.statusDanger);
+    final batteryPercent = sensorData?.batteryPercent ?? AppConstants.defaultBatteryPercent;
+    final batteryVoltage = sensorData?.batteryVoltage ?? AppConstants.defaultBatteryVoltage;
+    final batteryColor = batteryPercent >= 70
+        ? AppColors.statusSafe
+        : (batteryPercent >= 35 ? AppColors.statusWarning : AppColors.statusDanger);
+    final batteryStatusText = batteryPercent >= 70
+        ? 'Charging Optimal'
+        : (batteryPercent >= 35 ? 'Daya Normal' : 'Daya Rendah!');
+    final loraFreq = sensorData?.loraFreq ?? AppConstants.defaultLoraFreq;
+    final macAddress = sensorData?.macAddress ?? AppConstants.defaultMacAddress;
+    final firmwareVersion = sensorData?.firmwareVersion ?? AppConstants.defaultFirmwareVersion;
+    final deviceLocation = sensorData?.location ?? AppConstants.deviceLocation;
 
     return Scaffold(
       backgroundColor: AppColors.surface,
@@ -357,31 +324,34 @@ class ProfileScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           children: [
-            // Section Title & Status Toast (Stitch Profile Header)
+            // Section Title & Live Device Status Badge
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Profil & Perangkat',
-                      style: AppTextStyles.titleLg().copyWith(
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.3,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Status Alat & Lokasi',
+                        style: AppTextStyles.titleLg().copyWith(
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.3,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Manajemen operator dan telemetri node IoT KJA',
-                      style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant),
-                    ),
-                  ],
+                      const SizedBox(height: 2),
+                      Text(
+                        AppConstants.deviceCoverage,
+                        style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: AppColors.statusSafe.withValues(alpha: 0.12),
+                    color: statusBadgeColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Row(
@@ -390,15 +360,15 @@ class ProfileScreen extends StatelessWidget {
                       Container(
                         width: 8,
                         height: 8,
-                        decoration: const BoxDecoration(
-                          color: AppColors.statusSafe,
+                        decoration: BoxDecoration(
+                          color: statusBadgeColor,
                           shape: BoxShape.circle,
                         ),
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        'SINKRON',
-                        style: AppTextStyles.labelCaps(color: AppColors.statusSafe).copyWith(
+                        isOnline ? 'ONLINE' : 'OFFLINE',
+                        style: AppTextStyles.labelCaps(color: statusBadgeColor).copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -409,7 +379,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            // 1. User Profile Card with Avatar & Verification Badge
+            // 1. Single Device & Location Card
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -425,91 +395,81 @@ class ProfileScreen extends StatelessWidget {
                 ],
               ),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Avatar with verified badge
-                      Stack(
-                        children: [
-                          Container(
-                            width: 64,
-                            height: 64,
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFF0057CD), Color(0xFF0D6EFD)],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.primary.withValues(alpha: 0.25),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
-                            ),
-                            child: Center(
-                              child: Text(
-                                initial,
-                                style: const TextStyle(
-                                  fontSize: 26,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
+                      Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF0057CD), Color(0xFF0D6EFD)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
                           ),
-                          Positioned(
-                            bottom: -2,
-                            right: -2,
-                            child: Container(
-                              padding: const EdgeInsets.all(2),
-                              decoration: const BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.verified_rounded,
-                                color: AppColors.statusSafe,
-                                size: 20,
-                              ),
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.primary.withValues(alpha: 0.25),
+                              blurRadius: 8,
+                              offset: const Offset(0, 3),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.location_on_rounded,
+                          color: Colors.white,
+                          size: 28,
+                        ),
                       ),
                       const SizedBox(width: 14),
-                      // Info
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              displayName,
-                              style: AppTextStyles.titleMd().copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Pengelola Keramba Jaring Apung • KJA 01',
-                              style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 8),
                             Row(
                               children: [
-                                const Icon(Icons.mail_outline_rounded, size: 15, color: AppColors.onSurfaceVariant),
-                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    AppConstants.deviceName,
+                                    style: AppTextStyles.titleMd().copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primaryFixed,
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Text(
+                                    '1 UNIT AKTIF',
+                                    style: AppTextStyles.labelCaps(color: AppColors.primary).copyWith(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                const Icon(Icons.place_outlined, size: 15, color: AppColors.primary),
+                                const SizedBox(width: 5),
                                 Expanded(
                                   child: Text(
-                                    email,
-                                    style: AppTextStyles.bodySm(color: AppColors.onSurface),
-                                    maxLines: 1,
+                                    deviceLocation,
+                                    style: AppTextStyles.bodySm(color: AppColors.onSurface).copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                    maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
@@ -518,15 +478,81 @@ class ProfileScreen extends StatelessWidget {
                             const SizedBox(height: 4),
                             Row(
                               children: [
-                                const Icon(Icons.phone_outlined, size: 15, color: AppColors.onSurfaceVariant),
-                                const SizedBox(width: 6),
-                                Text(
-                                  '+62 812-3456-7890',
-                                  style: AppTextStyles.bodySm(color: AppColors.onSurface),
+                                const Icon(Icons.schedule_rounded, size: 14, color: AppColors.onSurfaceVariant),
+                                const SizedBox(width: 5),
+                                Expanded(
+                                  child: Text(
+                                    sensorData != null
+                                        ? 'Update: ${DateFormatter.formatFull(sensorData.waktu)}'
+                                        : 'Menunggu sinkronisasi data...',
+                                    style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                               ],
                             ),
                           ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  const Divider(height: 1),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceContainerLow,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Status Air Lokasi',
+                                style: AppTextStyles.labelSm(color: AppColors.onSurfaceVariant),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                sensorData != null ? waterStatus.label : '-',
+                                style: AppTextStyles.bodyMd(color: waterStatusColor).copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceContainerLow,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Jarak Node ke Pos',
+                                style: AppTextStyles.labelSm(color: AppColors.onSurfaceVariant),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                sensorData != null
+                                    ? '${DateFormatter.formatDecimal(sensorData.jarak, fractionDigits: 1)} m'
+                                    : '-',
+                                style: AppTextStyles.bodyMd().copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
@@ -559,44 +585,53 @@ class ProfileScreen extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 40,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: AppColors.primary.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(10),
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Icon(Icons.router_rounded, color: AppColors.primary, size: 22),
                               ),
-                              child: const Icon(Icons.router_rounded, color: AppColors.primary, size: 22),
-                            ),
-                            const SizedBox(width: 12),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Status Perangkat IoT & Gateway',
-                                  style: AppTextStyles.bodyMd().copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Status Perangkat IoT & Gateway',
+                                      style: AppTextStyles.bodyMd().copyWith(
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    Text(
+                                      'Konektivitas nirkabel dan sensor live',
+                                      style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
                                 ),
-                                Text(
-                                  'Konektivitas nirkabel dan sensor live',
-                                  style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant),
-                                ),
-                              ],
-                            ),
-                          ],
+                              ),
+                            ],
+                          ),
                         ),
+                        const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
-                            color: AppColors.statusSafe.withValues(alpha: 0.12),
+                            color: statusBadgeColor.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
-                            'AKTIF',
-                            style: AppTextStyles.labelCaps(color: AppColors.statusSafe).copyWith(
+                            isOnline ? 'AKTIF' : 'OFFLINE',
+                            style: AppTextStyles.labelCaps(color: statusBadgeColor).copyWith(
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -617,8 +652,8 @@ class ProfileScreen extends StatelessWidget {
                             Container(
                               width: 8,
                               height: 8,
-                              decoration: const BoxDecoration(
-                                color: AppColors.statusSafe,
+                              decoration: BoxDecoration(
+                                color: statusBadgeColor,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -629,20 +664,11 @@ class ProfileScreen extends StatelessWidget {
                             ),
                           ],
                         ),
-                        Row(
-                          children: [
-                            Text(
-                              'Online',
-                              style: AppTextStyles.labelCaps(color: AppColors.statusSafe).copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              '• Ping 42ms',
-                              style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant).copyWith(fontSize: 11),
-                            ),
-                          ],
+                        Text(
+                          isOnline ? 'Terhubung' : 'Mode Cache',
+                          style: AppTextStyles.labelCaps(color: statusBadgeColor).copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ],
                     ),
@@ -734,17 +760,21 @@ class ProfileScreen extends StatelessWidget {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      '433 MHz',
+                                      loraFreq,
                                       style: AppTextStyles.titleMd().copyWith(fontWeight: FontWeight.w700),
                                     ),
                                     const SizedBox(height: 4),
                                     Row(
                                       children: [
-                                        const Icon(Icons.signal_cellular_alt_rounded, size: 14, color: AppColors.statusSafe),
+                                        Icon(Icons.signal_cellular_alt_rounded, size: 14, color: rssiColor),
                                         const SizedBox(width: 4),
-                                        Text(
-                                          '-72 dBm (Kuat)',
-                                          style: AppTextStyles.labelCaps(color: AppColors.statusSafe),
+                                        Expanded(
+                                          child: Text(
+                                            '$rssi dBm ($rssiLabel)',
+                                            style: AppTextStyles.labelCaps(color: rssiColor),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -773,7 +803,7 @@ class ProfileScreen extends StatelessWidget {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      'E4:65:B8:2A:11:0C',
+                                      macAddress,
                                       style: AppTextStyles.labelSm().copyWith(fontWeight: FontWeight.w700),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -806,10 +836,10 @@ class ProfileScreen extends StatelessWidget {
                                 width: 38,
                                 height: 38,
                                 decoration: BoxDecoration(
-                                  color: AppColors.statusSafe.withValues(alpha: 0.12),
+                                  color: batteryColor.withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
-                                child: const Icon(Icons.solar_power_rounded, color: AppColors.statusSafe, size: 22),
+                                child: Icon(Icons.solar_power_rounded, color: batteryColor, size: 22),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
@@ -823,19 +853,19 @@ class ProfileScreen extends StatelessWidget {
                                           style: AppTextStyles.bodySm().copyWith(fontWeight: FontWeight.w700),
                                         ),
                                         const SizedBox(width: 4),
-                                        const Icon(Icons.bolt_rounded, size: 14, color: AppColors.statusSafe),
+                                        Icon(Icons.bolt_rounded, size: 14, color: batteryColor),
                                       ],
                                     ),
                                     Text(
-                                      'Tegangan 4.12V • Charging Optimal',
+                                      'Tegangan ${batteryVoltage.toStringAsFixed(2)}V • $batteryStatusText',
                                       style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant).copyWith(fontSize: 11),
                                     ),
                                   ],
                                 ),
                               ),
                               Text(
-                                '88%',
-                                style: AppTextStyles.titleLg(color: AppColors.statusSafe).copyWith(
+                                '$batteryPercent%',
+                                style: AppTextStyles.titleLg(color: batteryColor).copyWith(
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
@@ -861,7 +891,7 @@ class ProfileScreen extends StatelessWidget {
                             Row(
                               children: [
                                 Text(
-                                  'v2.4.1',
+                                  firmwareVersion,
                                   style: AppTextStyles.labelSm().copyWith(fontWeight: FontWeight.w700),
                                 ),
                                 const SizedBox(width: 6),
@@ -894,7 +924,6 @@ class ProfileScreen extends StatelessWidget {
             // 3. Settings & Preferences Menu
             Container(
               decoration: BoxDecoration(
-                color: AppColors.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: AppColors.outline.withValues(alpha: 0.15)),
                 boxShadow: [
@@ -905,7 +934,11 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Column(
+              child: Material(
+                color: AppColors.surfaceContainerLowest,
+                borderRadius: BorderRadius.circular(15),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
@@ -935,7 +968,7 @@ class ProfileScreen extends StatelessWidget {
                       style: AppTextStyles.bodyMd().copyWith(fontWeight: FontWeight.w600),
                     ),
                     subtitle: Text(
-                      'Konfigurasi batas aman pH, DO, & Suhu',
+                      'Konfigurasi batas aman Suhu, DO, & Kekeruhan',
                       style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant),
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.onSurfaceVariant),
@@ -1062,40 +1095,17 @@ class ProfileScreen extends StatelessWidget {
                     onTap: () => _showDocumentationDialog(context),
                   ),
                 ],
+                ),
               ),
             ),
             const SizedBox(height: 20),
-
-            // 4. Logout Action
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.error.withValues(alpha: 0.1),
-                  foregroundColor: AppColors.error,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(color: AppColors.error.withValues(alpha: 0.3)),
-                  ),
-                ),
-                icon: const Icon(Icons.logout_rounded, size: 20),
-                label: const Text(
-                  'Keluar dari Akun (Logout)',
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-                ),
-                onPressed: () => _showLogoutDialog(context, authVm),
-              ),
-            ),
-            const SizedBox(height: 16),
 
             // Footer Version Info
             Center(
               child: Column(
                 children: [
                   Text(
-                    '${AppConstants.appName} v1.2.0 (Build 42)',
+                    '${AppConstants.appName} v1.0.0-rc.1 (Build 2)',
                     style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant).copyWith(
                       fontWeight: FontWeight.w600,
                       fontSize: 12,

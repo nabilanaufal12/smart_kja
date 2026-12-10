@@ -6,6 +6,7 @@ class SettingsViewModel extends ChangeNotifier {
 
   late ThemeMode _themeMode;
   late bool _notificationEnabled;
+  String? _lastFeedingTime;
 
   SettingsViewModel(this._storageService) {
     _loadSettings();
@@ -13,6 +14,7 @@ class SettingsViewModel extends ChangeNotifier {
 
   ThemeMode get themeMode => _themeMode;
   bool get notificationEnabled => _notificationEnabled;
+  String? get lastFeedingTime => _lastFeedingTime;
 
   void _loadSettings() {
     final modeStr = _storageService.getThemeMode();
@@ -30,6 +32,14 @@ class SettingsViewModel extends ChangeNotifier {
     }
 
     _notificationEnabled = _storageService.isNotificationEnabled();
+    _lastFeedingTime = _storageService.getLastFeedingTime();
+  }
+
+  Future<void> recordFeeding() async {
+    final nowIso = DateTime.now().toIso8601String();
+    _lastFeedingTime = nowIso;
+    notifyListeners();
+    await _storageService.saveLastFeedingTime(nowIso);
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {

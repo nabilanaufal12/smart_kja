@@ -32,12 +32,16 @@ class StatusBannerCard extends StatelessWidget {
         ? 'OPTIMAL'
         : (status == WaterStatus.waspada ? 'WASPADA' : 'BAHAYA');
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
+    return Semantics(
+      button: true,
+      label: 'Status kualitas air: $title ($badgeLabel). ${status.description}. Ketuk untuk melihat aturan ambang batas.',
+      child: RepaintBoundary(
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(20),
+            child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           decoration: BoxDecoration(
@@ -128,6 +132,8 @@ class StatusBannerCard extends StatelessWidget {
           ),
         ),
       ),
+    ),
+    ),
     );
   }
 }

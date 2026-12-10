@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "767683297919",
+    "firebase_url": "https://smart-kja-nabil-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "smart-kja-nabil",
+    "storage_bucket": "smart-kja-nabil.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:767683297919:android:39fadddc48dac0d7a4f54a",
+        "android_client_info": {
+          "package_name": "com.smartkja.smart_kja"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAv7auneCNCayahUe3feaPXOLOpXOqrcXo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

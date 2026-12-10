@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'core/config/firebase_options.dart';
 import 'core/theme/app_theme.dart';
 import 'data/services/firebase_service.dart';
 import 'data/services/local_storage_service.dart';
-import 'data/repositories/auth_repository.dart';
 import 'data/repositories/sensor_repository.dart';
-import 'viewmodels/auth_viewmodel.dart';
 import 'viewmodels/dashboard_viewmodel.dart';
 import 'viewmodels/history_viewmodel.dart';
 import 'viewmodels/chart_viewmodel.dart';
@@ -35,6 +34,13 @@ void main() async {
     );
   };
 
+  // Initialize Indonesian locale formatting for DateFormatter
+  try {
+    await initializeDateFormatting('id_ID', null);
+  } catch (e) {
+    debugPrint('Locale init error: $e');
+  }
+
   // Initialize Firebase
   try {
     await Firebase.initializeApp(
@@ -51,7 +57,6 @@ void main() async {
   final firebaseService = AppFirebaseService();
 
   // Repositories
-  final authRepository = AuthRepositoryImpl(firebaseService);
   final sensorRepository = SensorRepositoryImpl(
     firebaseService: firebaseService,
     localStorageService: localStorageService,
@@ -62,9 +67,6 @@ void main() async {
       providers: [
         ChangeNotifierProvider(
           create: (_) => SettingsViewModel(localStorageService),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => AuthViewModel(authRepository),
         ),
         ChangeNotifierProvider(
           create: (_) => DashboardViewModel(sensorRepository),

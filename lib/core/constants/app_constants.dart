@@ -5,6 +5,18 @@ class AppConstants {
   static const String appName = 'SMART KJA';
   static const String appTagline = 'Pantau Tambakmu, Kapan Saja';
   static const String defaultNodeId = 'ID01';
+  static const String deviceName = 'Node KJA-01';
+  static const String deviceLocation = 'Kampung Madong, Tanjungpinang • Kepulauan Riau';
+  static const String deviceLocationShort = 'Kampung Madong';
+  static const String deviceCoverage = 'Pemantauan 1 Daerah • Kampung Madong';
+
+  // Default telemetry fallback metadata perangkat (digunakan bila payload RTDB hanya mengirim 6 field air)
+  static const String defaultLoraFreq = '433 MHz';
+  static const int defaultRssi = -72;
+  static const String defaultMacAddress = 'E4:65:B8:2A:11:0C';
+  static const int defaultBatteryPercent = 88;
+  static const double defaultBatteryVoltage = 4.12;
+  static const String defaultFirmwareVersion = 'v2.4.1';
 
   // Firebase paths
   static const String monitoringPath = 'monitoring';
@@ -39,4 +51,5 @@ class AppConstants {
   static const String keyCachedSensorData = 'cached_sensor_data';
   static const String keyThemeMode = 'app_theme_mode';
   static const String keyNotificationEnabled = 'app_notification_enabled';
+  static const String keyLastFeedingTime = 'app_last_feeding_time';
 }

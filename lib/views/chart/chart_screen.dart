@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_constants.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../viewmodels/chart_viewmodel.dart';
@@ -75,7 +76,7 @@ class ChartScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    'KJA 01 - Pondok 1 • Teluk Hurun',
+                    '${AppConstants.deviceName} • ${AppConstants.deviceLocationShort}',
                     style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant),
                   ),
                 ],
@@ -261,7 +262,10 @@ class ChartScreen extends StatelessWidget {
                         ? const Center(child: CircularProgressIndicator())
                         : vm.spots.isEmpty
                             ? const Center(child: Text('Data tidak cukup untuk menampilkan grafik'))
-                            : LineChart(
+                            : Semantics(
+                                label: 'Grafik tren ${getParamName()} dalam ${getParamUnit()}',
+                                child: RepaintBoundary(
+                                  child: LineChart(
                                 LineChartData(
                                   gridData: FlGridData(
                                     show: true,
@@ -311,6 +315,8 @@ class ChartScreen extends StatelessWidget {
                                   ],
                                 ),
                               ),
+                            ),
+                          ),
                   ),
                 ],
               ),

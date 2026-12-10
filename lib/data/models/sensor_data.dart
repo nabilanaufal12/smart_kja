@@ -12,6 +12,13 @@ class SensorData {
   final double jarak;
   final WaterStatus status;
   final String waktu;
+  final String location;
+  final String loraFreq;
+  final int rssi;
+  final String macAddress;
+  final int batteryPercent;
+  final double batteryVoltage;
+  final String firmwareVersion;
 
   const SensorData({
     this.id,
@@ -22,19 +29,43 @@ class SensorData {
     required this.jarak,
     required this.status,
     required this.waktu,
+    this.location = AppConstants.deviceLocation,
+    this.loraFreq = AppConstants.defaultLoraFreq,
+    this.rssi = AppConstants.defaultRssi,
+    this.macAddress = AppConstants.defaultMacAddress,
+    this.batteryPercent = AppConstants.defaultBatteryPercent,
+    this.batteryVoltage = AppConstants.defaultBatteryVoltage,
+    this.firmwareVersion = AppConstants.defaultFirmwareVersion,
   });
 
   /// Factory constructor to parse JSON / Map from Firebase RTDB
   factory SensorData.fromMap(Map<dynamic, dynamic> map, [String? docId]) {
-    double parseDouble(dynamic val) {
-      if (val == null) return 0.0;
+    double parseDouble(dynamic val, [double fallback = 0.0]) {
+      if (val == null) return fallback;
       if (val is num) return val.toDouble();
-      return double.tryParse(val.toString()) ?? 0.0;
+      return double.tryParse(val.toString()) ?? fallback;
+    }
+
+    int parseInt(dynamic val, int fallback) {
+      if (val == null) return fallback;
+      if (val is int) return val;
+      if (val is num) return val.round();
+      return int.tryParse(val.toString()) ?? fallback;
+    }
+
+    String parseString(dynamic val, String fallback) {
+      final str = val?.toString().trim();
+      if (str == null || str.isEmpty) return fallback;
+      return str;
     }
 
     final rawStatus = map['status']?.toString();
     final rawWaktu = map['waktu']?.toString() ?? '';
-    final rawNodeId = map['nodeId']?.toString() ?? AppConstants.defaultNodeId;
+    final rawNodeId = parseString(map['nodeId'], AppConstants.defaultNodeId);
+    final rawBattery = parseInt(
+      map['battery'] ?? map['baterai'] ?? map['batteryPercent'],
+      AppConstants.defaultBatteryPercent,
+    ).clamp(0, 100);
 
     return SensorData(
       id: docId,
@@ -45,6 +76,19 @@ class SensorData {
       jarak: parseDouble(map['jarak']),
       status: WaterStatusExtension.fromString(rawStatus),
       waktu: rawWaktu,
+      location: parseString(map['lokasi'] ?? map['location'], AppConstants.deviceLocation),
+      loraFreq: parseString(map['loraFreq'] ?? map['frekuensi'], AppConstants.defaultLoraFreq),
+      rssi: parseInt(map['rssi'], AppConstants.defaultRssi),
+      macAddress: parseString(map['mac'] ?? map['macAddress'], AppConstants.defaultMacAddress),
+      batteryPercent: rawBattery,
+      batteryVoltage: parseDouble(
+        map['voltage'] ?? map['tegangan'] ?? map['batteryVoltage'],
+        AppConstants.defaultBatteryVoltage,
+      ),
+      firmwareVersion: parseString(
+        map['firmware'] ?? map['firmwareVersion'],
+        AppConstants.defaultFirmwareVersion,
+      ),
     );
   }
 
@@ -57,6 +101,13 @@ class SensorData {
       'jarak': jarak,
       'status': status.label,
       'waktu': waktu,
+      'lokasi': location,
+      'loraFreq': loraFreq,
+      'rssi': rssi,
+      'mac': macAddress,
+      'battery': batteryPercent,
+      'voltage': batteryVoltage,
+      'firmware': firmwareVersion,
     };
   }
 
@@ -77,6 +128,13 @@ class SensorData {
     double? jarak,
     WaterStatus? status,
     String? waktu,
+    String? location,
+    String? loraFreq,
+    int? rssi,
+    String? macAddress,
+    int? batteryPercent,
+    double? batteryVoltage,
+    String? firmwareVersion,
   }) {
     return SensorData(
       id: id ?? this.id,
@@ -87,6 +145,13 @@ class SensorData {
       jarak: jarak ?? this.jarak,
       status: status ?? this.status,
       waktu: waktu ?? this.waktu,
+      location: location ?? this.location,
+      loraFreq: loraFreq ?? this.loraFreq,
+      rssi: rssi ?? this.rssi,
+      macAddress: macAddress ?? this.macAddress,
+      batteryPercent: batteryPercent ?? this.batteryPercent,
+      batteryVoltage: batteryVoltage ?? this.batteryVoltage,
+      firmwareVersion: firmwareVersion ?? this.firmwareVersion,
     );
   }
 }
