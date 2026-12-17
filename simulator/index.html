@@ -1143,9 +1143,11 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),
           });
-          if (histRes.ok) {
-            historyNote = " + /history";
+          if (!histRes.ok) {
+            const errBody = await histRes.text();
+            throw new Error(`HTTP ${histRes.status} (/history): ${errBody}`);
           }
+          historyNote = " + /history";
         }
 
         renderLiveSnapshot(payload);

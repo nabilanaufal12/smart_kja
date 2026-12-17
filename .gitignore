@@ -54,6 +54,7 @@ app.*.map.json
 .firebase/
 docs/referensi_mk/
 docs/referensi_mk_2/
+docs/referensi_mk_3/
 docs/*.zip
 docs/*.pdf
 docs/*.docx

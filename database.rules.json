@@ -1,0 +1,103 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "monitoring": {
+      ".read": true,
+      ".write": "auth != null",
+      ".validate": "newData.hasChildren(['suhu', 'do', 'turbidity', 'jarak', 'status', 'waktu'])",
+      "suhu": {
+        ".validate": "newData.isNumber() && newData.val() >= -10 && newData.val() <= 60"
+      },
+      "do": {
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 25"
+      },
+      "turbidity": {
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3000"
+      },
+      "jarak": {
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500"
+      },
+      "status": {
+        ".validate": "newData.isString() && newData.val().matches(/^(AMAN|WASPADA|BAHAYA)$/)"
+      },
+      "waktu": {
+        ".validate": "newData.isString() && newData.val().length >= 8 && newData.val().length <= 40"
+      },
+      "nodeId": {
+        ".validate": "newData.isString() && newData.val().length <= 50"
+      },
+      "lokasi": {
+        ".validate": "newData.isString() && newData.val().length <= 120"
+      },
+      "loraFreq": {
+        ".validate": "newData.isString() && newData.val().length <= 32"
+      },
+      "rssi": {
+        ".validate": "newData.isNumber() && newData.val() >= -150 && newData.val() <= 0"
+      },
+      "mac": {
+        ".validate": "newData.isString() && newData.val().length <= 32"
+      },
+      "battery": {
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+      },
+      "voltage": {
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 24"
+      },
+      "firmware": {
+        ".validate": "newData.isString() && newData.val().length <= 32"
+      }
+    },
+    "history": {
+      ".read": true,
+      ".indexOn": ["waktu"],
+      "$recordId": {
+        ".write": "auth != null && !data.exists()",
+        ".validate": "newData.hasChildren(['suhu', 'do', 'turbidity', 'jarak', 'status', 'waktu'])",
+        "suhu": {
+          ".validate": "newData.isNumber() && newData.val() >= -10 && newData.val() <= 60"
+        },
+        "do": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 25"
+        },
+        "turbidity": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3000"
+        },
+        "jarak": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500"
+        },
+        "status": {
+          ".validate": "newData.isString() && newData.val().matches(/^(AMAN|WASPADA|BAHAYA)$/)"
+        },
+        "waktu": {
+          ".validate": "newData.isString() && newData.val().length >= 8 && newData.val().length <= 40"
+        },
+        "nodeId": {
+          ".validate": "newData.isString() && newData.val().length <= 50"
+        },
+        "lokasi": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "loraFreq": {
+          ".validate": "newData.isString() && newData.val().length <= 32"
+        },
+        "rssi": {
+          ".validate": "newData.isNumber() && newData.val() >= -150 && newData.val() <= 0"
+        },
+        "mac": {
+          ".validate": "newData.isString() && newData.val().length <= 32"
+        },
+        "battery": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+        },
+        "voltage": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 24"
+        },
+        "firmware": {
+          ".validate": "newData.isString() && newData.val().length <= 32"
+        }
+      }
+    }
+  }
+}

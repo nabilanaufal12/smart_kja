@@ -8,7 +8,8 @@ void main() {
       expect(WaterStatusExtension.fromString('AMAN'), WaterStatus.aman);
       expect(WaterStatusExtension.fromString('WASPADA'), WaterStatus.waspada);
       expect(WaterStatusExtension.fromString('BAHAYA'), WaterStatus.bahaya);
-      expect(WaterStatusExtension.fromString(null), WaterStatus.aman);
+      expect(WaterStatusExtension.fromString(null), WaterStatus.unknown);
+      expect(WaterStatusExtension.fromString('TIDAK_DIKENAL'), WaterStatus.unknown);
     });
 
     test('SensorData.fromMap correctly parses values and device telemetry from Firebase RTDB format', () {

@@ -295,10 +295,10 @@ def build_docx() -> None:
               style="Heading2", bold=True, color="0057CD", size_half_pts=24, space_before=160, space_after=80),
         bullet_xml("a. Status Aturan Firebase RTDB: ", "Sementara terbuka (.read: true, .write: true) untuk demo Web Simulator; skema hardening pasca-demo (auth != null & .validate) terdokumentasi di PHASE4_QA_REPORT.md."),
         bullet_xml("b. Firmware receiver.ino & secrets.h: ", "Firmware mikrokontroler berada di modul ESP32 terpisah (tidak termasuk repo Flutter ini); sisi aplikasi & simulator sudah bermigrasi ke project Firebase smart-kja-nabil serta android/key.properties & *.jks di-exclude via .gitignore."),
-        bullet_xml("c. Tag GitHub v1.0.0-rc1: ", "Kode Phase 4 (1.0.0-rc.1+2) baru selesai diverifikasi di workspace lokal dan belum di-commit/push bersama tag ke GitHub."),
+        bullet_xml("c. Tag GitHub v1.0.0-rc1: ", "Sudah dibuat dan di-push ke GitHub (commit 29ae2ce, tag v1.0.0-rc1 pada origin/main github.com:nabilanaufal12/smart_kja.git)."),
         bullet_xml("d. Sumber Telemetri RSSI/Baterai/Tegangan: ", "Saat ini baru Web Simulator (simulator/index.html) yang mengirim RSSI, baterai, tegangan, loraFreq, mac, firmware, & lokasi; aplikasi Flutter siap menerima dari simulator maupun firmware dengan nilai fallback default."),
         bullet_xml("e. Mekanisme Alarm Bahaya: ", "Menggunakan getar (HapticFeedback.heavyImpact), suara alert sistem (SystemSound.play), dan banner in-app SnackBar di DashboardScreen (belum push notification tray latar belakang)."),
-        bullet_xml("f. Status Commit Phase 4: ", "Seluruh pembaruan Phase 4 tanggal 10 Desember 2026 masih di working tree lokal dan dikumpulkan utuh dalam paket ZIP ini untuk dokumentasi dan commit akhir kelompok."),
+        bullet_xml("f. Status Commit Phase 4: ", "1 commit Phase 4 (29ae2ce: feat: Phase 4 QA, live telemetry, and RC1 build, 64 files changed) di-push oleh akun nabilanaufal12 di atas commit awal ef8ff49."),
     ])
 
     content_types = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>

@@ -13,6 +13,8 @@ class SensorHelpers {
         return AppColors.statusWarning;
       case WaterStatus.bahaya:
         return AppColors.statusDanger;
+      case WaterStatus.unknown:
+        return AppColors.statusUnknown;
     }
   }
 
@@ -24,6 +26,8 @@ class SensorHelpers {
         return AppColors.warningGradient;
       case WaterStatus.bahaya:
         return AppColors.dangerGradient;
+      case WaterStatus.unknown:
+        return AppColors.unknownGradient;
     }
   }
 
@@ -35,6 +39,8 @@ class SensorHelpers {
         return Icons.warning_rounded;
       case WaterStatus.bahaya:
         return Icons.error_rounded;
+      case WaterStatus.unknown:
+        return Icons.help_outline_rounded;
     }
   }
 }

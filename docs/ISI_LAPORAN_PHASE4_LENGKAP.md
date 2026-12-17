@@ -152,10 +152,10 @@ Selama pengujian UI, widget test, dan build rilis, ditemukan 5 defect kritis yan
 2. **Apakah kata sandi Firebase dan WiFi di `receiver.ino` sudah diganti dan dipindah ke `secrets.h`?**  
    Berkas firmware `receiver.ino` berada terpisah dari repositori mobile Flutter `smart_kja` (tidak ada file `.ino` di repo ini). Di sisi mobile & simulator, proyek sudah bermigrasi ke Firebase baru `smart-kja-nabil`, sementara `android/key.properties` dan `*.jks` dipisahkan dari Git melalui `.gitignore`.
 3. **Apakah tag `v1.0.0-rc1` sudah di-push ke GitHub?**  
-   Perubahan kode Phase 4 (`1.0.0-rc.1+2`) baru selesai diverifikasi di workspace lokal dan **belum di-commit/push** ke GitHub beserta tag-nya (`git tag v1.0.0-rc1` dapat dibuat saat commit/push akhir dilakukan).
+   **Sudah.** Tag `v1.0.0-rc1` sudah dibuat dan di-push ke repositori `github.com:nabilanaufal12/smart_kja.git` pada commit `29ae2ce (HEAD -> main, tag: v1.0.0-rc1, origin/main)`.
 4. **Apakah firmware gateway sudah kirim RSSI, baterai, dan tegangan ke Firebase, atau baru simulator?**  
    Saat ini **baru Web Simulator** (`simulator/index.html`) yang mengirim field `rssi`, `battery`, `voltage`, `loraFreq`, `mac`, `firmware`, dan `lokasi` secara real-time. Aplikasi Flutter (`SensorData.fromMap`) sudah mendukung pembacaan real-time semua field tersebut dan memiliki nilai fallback default bila firmware gateway hanya mengirim 6 field air.
 5. **Alarm bahaya di aplikasi berupa suara/getar saja atau ada notifikasi sistem Android?**  
    Pada `lib/views/dashboard/dashboard_screen.dart` (`_checkAndTriggerHazardAlert`), saat kondisi `BAHAYA` masuk dan sakelar peringatan aktif, aplikasi memicu **getar (`HapticFeedback.heavyImpact()`), suara alert sistem (`SystemSound.play(SystemSoundType.alert)`), dan banner peringatan in-app (`SnackBar`)** — belum menggunakan push notification / background local notification tray.
 6. **Berapa jumlah commit Phase 4 dan siapa saja yang commit?**  
-   Seluruh pengerjaan Phase 4 pada 10 Desember 2026 masih berada di working tree lokal (belum di-commit/push terpisah di atas commit awal akun `nabilanaufal12`), dan seluruh hasil serta buktinya dikumpulkan di paket ZIP ini.
+   Terdapat **1 commit konsolidasi Phase 4** (`29ae2ce` — *"feat: Phase 4 QA, live telemetry, and RC1 build"*, `64 files changed, 6014 insertions(+), 760 deletions(-)`) di atas commit awal `ef8ff49`, di-push oleh akun **`nabilanaufal12`**.

@@ -18,6 +18,8 @@ class HistoryDetailScreen extends StatelessWidget {
         return 'Kurangi Porsi Pakan 50%';
       case WaterStatus.bahaya:
         return 'Hentikan Pakan Segera (0%)';
+      case WaterStatus.unknown:
+        return 'Periksa Validitas Data Sensor';
     }
   }
 
@@ -42,6 +44,11 @@ class HistoryDetailScreen extends StatelessWidget {
         statusColor = AppColors.statusDanger;
         statusTitle = 'STATUS AIR: BAHAYA';
         statusIcon = Icons.dangerous_rounded;
+        break;
+      case WaterStatus.unknown:
+        statusColor = AppColors.statusUnknown;
+        statusTitle = 'STATUS AIR: TIDAK VALID';
+        statusIcon = Icons.help_outline_rounded;
         break;
     }
 
@@ -221,7 +228,12 @@ class HistoryDetailScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              data.status == WaterStatus.aman ? '98.5%' : data.status == WaterStatus.waspada ? '72.0%' : '38.0%',
+                              switch (data.status) {
+                                WaterStatus.aman => '98.5%',
+                                WaterStatus.waspada => '72.0%',
+                                WaterStatus.bahaya => '38.0%',
+                                WaterStatus.unknown => '-',
+                              },
                               style: AppTextStyles.bodyMd(color: statusColor).copyWith(fontWeight: FontWeight.w700),
                             ),
                           ],
@@ -244,7 +256,12 @@ class HistoryDetailScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              data.status == WaterStatus.aman ? 'Rendah' : data.status == WaterStatus.waspada ? 'Sedang' : 'Tinggi',
+                              switch (data.status) {
+                                WaterStatus.aman => 'Rendah',
+                                WaterStatus.waspada => 'Sedang',
+                                WaterStatus.bahaya => 'Tinggi',
+                                WaterStatus.unknown => 'Tidak Diketahui',
+                              },
                               style: AppTextStyles.bodyMd(color: statusColor).copyWith(fontWeight: FontWeight.w700),
                             ),
                           ],

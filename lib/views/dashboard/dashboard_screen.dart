@@ -660,11 +660,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                data.status == WaterStatus.aman
-                                    ? 'Tidak Ada Peringatan Bahaya'
-                                    : (data.status == WaterStatus.waspada
-                                        ? 'Peringatan Kualitas Air (Waspada)'
-                                        : 'BAHAYA! Kondisi Perairan Kritis'),
+                                switch (data.status) {
+                                  WaterStatus.aman => 'Tidak Ada Peringatan Bahaya',
+                                  WaterStatus.waspada => 'Peringatan Kualitas Air (Waspada)',
+                                  WaterStatus.bahaya => 'BAHAYA! Kondisi Perairan Kritis',
+                                  WaterStatus.unknown => 'Status Data Tidak Valid',
+                                },
                                 style: AppTextStyles.bodyMd().copyWith(
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.onSurface,
@@ -672,11 +673,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                data.status == WaterStatus.aman
-                                    ? 'Kualitas air stabil – jadwal tebar pakan aman dilakukan.'
-                                    : (data.status == WaterStatus.waspada
-                                        ? 'Kurangi porsi pakan sementara dan pantau aerasi.'
-                                        : 'Hentikan pakan & segera nyalakan kincir/aerator tambak!'),
+                                switch (data.status) {
+                                  WaterStatus.aman => 'Kualitas air stabil – jadwal tebar pakan aman dilakukan.',
+                                  WaterStatus.waspada => 'Kurangi porsi pakan sementara dan pantau aerasi.',
+                                  WaterStatus.bahaya => 'Hentikan pakan & segera nyalakan kincir/aerator tambak!',
+                                  WaterStatus.unknown => 'Payload status tidak dikenali — periksa node sensor/simulator.',
+                                },
                                 style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant),
                               ),
                             ],
@@ -740,22 +742,34 @@ class _DashboardScreenState extends State<DashboardScreen> {
   ) {
     final bool isDanger = status == WaterStatus.bahaya;
     final bool isWarning = status == WaterStatus.waspada;
+    final bool isUnknown = status == WaterStatus.unknown;
+    final bool blockFeeding = isDanger || isUnknown;
 
     final Color iconBg = isDanger
         ? AppColors.statusDanger.withValues(alpha: 0.12)
-        : (isWarning ? AppColors.statusWarning.withValues(alpha: 0.12) : AppColors.primaryFixed);
+        : (isWarning
+            ? AppColors.statusWarning.withValues(alpha: 0.12)
+            : (isUnknown
+                ? AppColors.statusUnknown.withValues(alpha: 0.12)
+                : AppColors.primaryFixed));
     final Color iconColor = isDanger
         ? AppColors.statusDanger
-        : (isWarning ? AppColors.statusWarning : AppColors.primary);
-
-    final String title = isDanger
-        ? 'Tunda Pemberian Pakan'
-        : (isWarning ? 'Kurangi Porsi Pakan (50%)' : 'Jadwal Tebar Pakan Aman');
-    final String subtitle = isDanger
-        ? 'Air kritis — fokus aerasi dahulu • $lastFeedDisplay'
         : (isWarning
-            ? 'Pemberian terbatas sesuai kondisi • $lastFeedDisplay'
-            : 'Porsi optimal 100% • $lastFeedDisplay');
+            ? AppColors.statusWarning
+            : (isUnknown ? AppColors.statusUnknown : AppColors.primary));
+
+    final String title = switch (status) {
+      WaterStatus.bahaya => 'Tunda Pemberian Pakan',
+      WaterStatus.waspada => 'Kurangi Porsi Pakan (50%)',
+      WaterStatus.unknown => 'Verifikasi Status Air Dahulu',
+      WaterStatus.aman => 'Jadwal Tebar Pakan Aman',
+    };
+    final String subtitle = switch (status) {
+      WaterStatus.bahaya => 'Air kritis — fokus aerasi dahulu • $lastFeedDisplay',
+      WaterStatus.waspada => 'Pemberian terbatas sesuai kondisi • $lastFeedDisplay',
+      WaterStatus.unknown => 'Status sensor belum valid • $lastFeedDisplay',
+      WaterStatus.aman => 'Porsi optimal 100% • $lastFeedDisplay',
+    };
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -765,7 +779,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         border: Border.all(
           color: isDanger
               ? AppColors.statusDanger.withValues(alpha: 0.35)
-              : AppColors.outline.withValues(alpha: 0.4),
+              : (isUnknown
+                  ? AppColors.statusUnknown.withValues(alpha: 0.35)
+                  : AppColors.outline.withValues(alpha: 0.4)),
         ),
         boxShadow: [
           BoxShadow(
@@ -785,7 +801,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
-              isDanger ? Icons.no_meals_rounded : Icons.set_meal_rounded,
+              isDanger
+                  ? Icons.no_meals_rounded
+                  : (isUnknown ? Icons.help_outline_rounded : Icons.set_meal_rounded),
               color: iconColor,
               size: 22,
             ),
@@ -812,7 +830,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           const SizedBox(width: 8),
           ElevatedButton(
-            onPressed: isDanger
+            onPressed: blockFeeding
                 ? null
                 : () async {
                     await settingsVm.recordFeeding();
@@ -833,7 +851,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
             child: Text(
-              isDanger ? 'Tunda' : 'Catat',
+              isDanger ? 'Tunda' : (isUnknown ? 'Tunggu' : 'Catat'),
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),

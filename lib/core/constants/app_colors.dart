@@ -32,6 +32,7 @@ class AppColors {
   static const Color statusSafe = Color(0xFF10B981);     // AMAN / Optimal
   static const Color statusWarning = Color(0xFFF59E0B);  // WASPADA
   static const Color statusDanger = Color(0xFFEF4444);   // BAHAYA / Kritis
+  static const Color statusUnknown = Color(0xFF64748B);  // TIDAK VALID / Unknown
 
   // Status Gradients (for banners)
   static const List<Color> safeGradient = [
@@ -45,6 +46,10 @@ class AppColors {
   static const List<Color> dangerGradient = [
     Color(0xFFEF4444),
     Color(0xFFDC2626),
+  ];
+  static const List<Color> unknownGradient = [
+    Color(0xFF64748B),
+    Color(0xFF475569),
   ];
 
   // Sensor Specific Colors

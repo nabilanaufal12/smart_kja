@@ -317,11 +317,12 @@ class HistoryScreen extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              item.status == WaterStatus.aman
-                                  ? Icons.check_circle_rounded
-                                  : (item.status == WaterStatus.waspada
-                                      ? Icons.warning_amber_rounded
-                                      : Icons.error_rounded),
+                              switch (item.status) {
+                                WaterStatus.aman => Icons.check_circle_rounded,
+                                WaterStatus.waspada => Icons.warning_amber_rounded,
+                                WaterStatus.bahaya => Icons.error_rounded,
+                                WaterStatus.unknown => Icons.help_outline_rounded,
+                              },
                               size: 13,
                               color: statusColor,
                             ),

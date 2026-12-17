@@ -51,10 +51,9 @@ ISI FOLDER DI DALAM ZIP INI:
 4. 04_KODE_TEST_OTOMATIS/
    - widget_test.dart, viewmodels_test.dart, dashboard_widget_test.dart
 
-YANG PERLU DITAMBAHKAN DARI HP UJI (BALQIS) SAAT MENYUSUN LAPORAN AKHIR:
-- Foto/SS layar Beranda HP saat simulator mengirim AMAN, WASPADA, BAHAYA (label LIVE) & saat internet mati (OFFLINE).
-- Foto/SS layar Grafik, Riwayat, Tab Perangkat (RSSI/Baterai/Firmware + footer v1.0.0-rc.1 (Build 2)), dan ikon app di HP.
-- Foto/SS uji aksesibilitas ukuran font HP dibesarkan maksimal + mode Tema Gelap/Terang.
+YANG MASIH PERLU DITAMBAHKAN DARI HP UJI (BALQIS) SAAT MENYUSUN LAPORAN AKHIR:
+- (Sudah ada di ZIP!) 25_hp_split_simulator_aman_bahaya.jpg menunjukkan layar Beranda HP saat AMAN & BAHAYA real-time dari Web Simulator.
+- Yang belum ada: Foto/SS layar HP kondisi WASPADA, mode OFFLINE (matikan internet HP), layar Grafik, layar Riwayat, Tab Perangkat (RSSI/Baterai/Firmware + footer v1.0.0-rc.1 (Build 2)), uji font besar HP + Tema Gelap/Terang, dan ikon app terpasang.
 - Link Google Drive untuk app-release.apk (488M) dan app-release.aab (133M) diupload terpisah karena ukuran besar.
 """
 
@@ -125,6 +124,9 @@ def main() -> None:
             (os.path.join(UPLOADED_DIR, "media_1796892810753_7162f4a5.jpg"), "03_SCREENSHOT_BUKTI_LAPTOP/22_editor_phase4_qa_report.jpg"),
             (os.path.join(UPLOADED_DIR, "media_1796892853463_ffd730c9.jpg"), "03_SCREENSHOT_BUKTI_LAPTOP/23_editor_analysis_options.jpg"),
             (os.path.join(UPLOADED_DIR, "media_1796892871578_d4fd438b.jpg"), "03_SCREENSHOT_BUKTI_LAPTOP/24_editor_pubspec_version.jpg"),
+            (os.path.join(UPLOADED_DIR, "media_1796894300111_0508381c.jpg"), "03_SCREENSHOT_BUKTI_LAPTOP/25_hp_split_simulator_aman_bahaya.jpg"),
+            (os.path.join(UPLOADED_DIR, "media_1796894171391_c16d4299.jpg"), "03_SCREENSHOT_BUKTI_LAPTOP/26_apksigner_print_certs_aapt_terminal.jpg"),
+            (os.path.join(UPLOADED_DIR, "media_1796894233719_cf1e2cf5.jpg"), "03_SCREENSHOT_BUKTI_LAPTOP/27_git_push_tag_v1_0_0_rc1.jpg"),
         ]
         for src, arc in ss_files:
             add_if_exists(zf, src, arc, added)

@@ -2,6 +2,7 @@ enum WaterStatus {
   aman,
   waspada,
   bahaya,
+  unknown,
 }
 
 extension WaterStatusExtension on WaterStatus {
@@ -13,6 +14,8 @@ extension WaterStatusExtension on WaterStatus {
         return 'WASPADA';
       case WaterStatus.bahaya:
         return 'BAHAYA';
+      case WaterStatus.unknown:
+        return 'TIDAK VALID';
     }
   }
 
@@ -24,19 +27,22 @@ extension WaterStatusExtension on WaterStatus {
         return 'Perlu perhatian khusus';
       case WaterStatus.bahaya:
         return 'Segera periksa kondisi tambak!';
+      case WaterStatus.unknown:
+        return 'Status kualitas air tidak valid atau tidak dikenali';
     }
   }
 
   static WaterStatus fromString(String? value) {
-    if (value == null) return WaterStatus.aman;
+    if (value == null) return WaterStatus.unknown;
     switch (value.toUpperCase().trim()) {
-      case 'BAHAYA':
-        return WaterStatus.bahaya;
+      case 'AMAN':
+        return WaterStatus.aman;
       case 'WASPADA':
         return WaterStatus.waspada;
-      case 'AMAN':
+      case 'BAHAYA':
+        return WaterStatus.bahaya;
       default:
-        return WaterStatus.aman;
+        return WaterStatus.unknown;
     }
   }
 }

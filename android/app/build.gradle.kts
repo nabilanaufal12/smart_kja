@@ -1,5 +1,6 @@
 import java.io.FileInputStream
 import java.util.Properties
+import org.gradle.api.GradleException
 
 plugins {
     id("com.android.application")
@@ -40,11 +41,20 @@ android {
 
     signingConfigs {
         create("release") {
-            if (keystorePropertiesFile.exists()) {
-                keyAlias = keystoreProperties.getProperty("keyAlias")
-                keyPassword = keystoreProperties.getProperty("keyPassword")
-                storeFile = file(keystoreProperties.getProperty("storeFile"))
-                storePassword = keystoreProperties.getProperty("storePassword")
+            val alias = keystoreProperties.getProperty("keyAlias")?.trim()
+            val kPass = keystoreProperties.getProperty("keyPassword")?.trim()
+            val sFile = keystoreProperties.getProperty("storeFile")?.trim()
+            val sPass = keystoreProperties.getProperty("storePassword")?.trim()
+            if (keystorePropertiesFile.exists() &&
+                !alias.isNullOrEmpty() &&
+                !kPass.isNullOrEmpty() &&
+                !sFile.isNullOrEmpty() &&
+                !sPass.isNullOrEmpty()
+            ) {
+                keyAlias = alias
+                keyPassword = kPass
+                storeFile = file(sFile)
+                storePassword = sPass
             }
         }
     }
@@ -54,11 +64,7 @@ android {
             ndk {
                 debugSymbolLevel = "NONE"
             }
-            signingConfig = if (keystorePropertiesFile.exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
-            }
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 
@@ -78,4 +84,36 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+gradle.taskGraph.whenReady {
+    val isReleaseTask = allTasks.any { task ->
+        task.name.contains("Release", ignoreCase = false) &&
+            (task.name.startsWith("assemble") ||
+                task.name.startsWith("bundle") ||
+                task.name.startsWith("package") ||
+                task.name.startsWith("validateSigning"))
+    }
+    if (isReleaseTask) {
+        if (!keystorePropertiesFile.exists()) {
+            throw GradleException(
+                "Release build dibatalkan: android/key.properties tidak ditemukan. " +
+                    "Konfigurasikan keystore release sebelum membangun APK/AAB release."
+            )
+        }
+        val requiredKeys = listOf("keyAlias", "keyPassword", "storeFile", "storePassword")
+        val missingKeys = requiredKeys.filter { keystoreProperties.getProperty(it).isNullOrBlank() }
+        if (missingKeys.isNotEmpty()) {
+            throw GradleException(
+                "Release build dibatalkan: properti signing berikut belum diisi di android/key.properties: " +
+                    missingKeys.joinToString(", ")
+            )
+        }
+        val resolvedStoreFile = file(keystoreProperties.getProperty("storeFile").trim())
+        if (!resolvedStoreFile.exists()) {
+            throw GradleException(
+                "Release build dibatalkan: file keystore tidak ditemukan di ${resolvedStoreFile.absolutePath}"
+            )
+        }
+    }
 }

@@ -16,21 +16,32 @@ class StatusBannerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gradientColors = SensorHelpers.getStatusGradient(status);
-    final icon = status == WaterStatus.aman
-        ? Icons.verified_user_rounded
-        : (status == WaterStatus.waspada
-            ? Icons.warning_amber_rounded
-            : Icons.error_rounded);
+    final IconData icon;
+    final String title;
+    final String badgeLabel;
 
-    final title = status == WaterStatus.aman
-        ? 'Kondisi Air Aman'
-        : (status == WaterStatus.waspada
-            ? 'Perlu Perhatian'
-            : 'Kualitas Air Kritis!');
-
-    final badgeLabel = status == WaterStatus.aman
-        ? 'OPTIMAL'
-        : (status == WaterStatus.waspada ? 'WASPADA' : 'BAHAYA');
+    switch (status) {
+      case WaterStatus.aman:
+        icon = Icons.verified_user_rounded;
+        title = 'Kondisi Air Aman';
+        badgeLabel = 'OPTIMAL';
+        break;
+      case WaterStatus.waspada:
+        icon = Icons.warning_amber_rounded;
+        title = 'Perlu Perhatian';
+        badgeLabel = 'WASPADA';
+        break;
+      case WaterStatus.bahaya:
+        icon = Icons.error_rounded;
+        title = 'Kualitas Air Kritis!';
+        badgeLabel = 'BAHAYA';
+        break;
+      case WaterStatus.unknown:
+        icon = Icons.help_outline_rounded;
+        title = 'Status Tidak Valid';
+        badgeLabel = 'UNKNOWN';
+        break;
+    }
 
     return Semantics(
       button: true,

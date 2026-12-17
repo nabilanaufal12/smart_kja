@@ -59,18 +59,21 @@ void main() {
   });
 
   group('Core Widget Tests', () {
-    testWidgets('StatusBannerCard renders AMAN, WASPADA, BAHAYA states', (tester) async {
+    testWidgets('StatusBannerCard renders AMAN, WASPADA, BAHAYA, UNKNOWN states', (tester) async {
       bool tapped = false;
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.lightTheme,
           home: Scaffold(
-            body: Column(
-              children: [
-                StatusBannerCard(status: WaterStatus.aman, onTap: () => tapped = true),
-                const StatusBannerCard(status: WaterStatus.waspada),
-                const StatusBannerCard(status: WaterStatus.bahaya),
-              ],
+            body: SingleChildScrollView(
+              child: Column(
+                children: [
+                  StatusBannerCard(status: WaterStatus.aman, onTap: () => tapped = true),
+                  const StatusBannerCard(status: WaterStatus.waspada),
+                  const StatusBannerCard(status: WaterStatus.bahaya),
+                  const StatusBannerCard(status: WaterStatus.unknown),
+                ],
+              ),
             ),
           ),
         ),
@@ -79,6 +82,7 @@ void main() {
       expect(find.text('Kondisi Air Aman'), findsOneWidget);
       expect(find.text('Perlu Perhatian'), findsOneWidget);
       expect(find.text('Kualitas Air Kritis!'), findsOneWidget);
+      expect(find.text('Status Tidak Valid'), findsOneWidget);
 
       await tester.tap(find.text('Kondisi Air Aman'));
       expect(tapped, isTrue);

@@ -298,7 +298,7 @@ class ProfileScreen extends StatelessWidget {
     final sensorData = dashboardVm.sensorData;
     final isOnline = !dashboardVm.isOffline && sensorData != null;
     final statusBadgeColor = isOnline ? AppColors.statusSafe : AppColors.statusWarning;
-    final waterStatus = sensorData?.status ?? WaterStatus.aman;
+    final waterStatus = sensorData?.status ?? WaterStatus.unknown;
     final waterStatusColor = SensorHelpers.getStatusColor(waterStatus);
     final rssi = sensorData?.rssi ?? AppConstants.defaultRssi;
     final rssiLabel = rssi >= -75 ? 'Kuat' : (rssi >= -90 ? 'Sedang' : 'Lemah');
