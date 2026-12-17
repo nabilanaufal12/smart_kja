@@ -1,7 +1,7 @@
 # Laporan Quality Engineering & Release Candidate (Phase 4)
 **Proyek:** SMART KJA (Smart Keramba Jaring Apung — Kampung Madong, Tanjungpinang)  
 **Versi:** `1.0.0-rc.1+2`  
-**Tanggal:** 10 Desember 2026  
+**Tanggal:** 17 Desember 2026 (Pembaruan Final Pra-Demo)  
 
 ---
 
@@ -9,20 +9,21 @@
 
 ### Cakupan Pengujian Otomatis
 1. **`test/widget_test.dart` (Model & Formatter Dasar)**
-   - Parsing `WaterStatusExtension.fromString` (`AMAN`, `WASPADA`, `BAHAYA`, nilai null).
-   - Parsing payload RTDB pada `SensorData.fromMap`, format desimal koma Indonesia, serta deteksi RTC tidak terkalibrasi (tahun `2000`).
+   - Parsing `WaterStatusExtension.fromString` (`AMAN`, `WASPADA`, `BAHAYA`, `null` -> `unknown`, dan string tidak dikenal -> `unknown`).
+   - Parsing payload RTDB pada `SensorData.fromMap` (termasuk field `source` / `isSimulated`), format desimal koma Indonesia, serta deteksi RTC tidak terkalibrasi (tahun `2000`).
 2. **`test/unit/viewmodels_test.dart` (Unit & ViewModel Tests)**
    - `SensorData.isFresh` (data < 20 menit vs > 20 menit) dan invarian ambang batas `AppConstants`.
    - `DashboardViewModel`: pemuatan cache awal, pengisian sparkline historis, penghitungan delta tren nyata (`formatTrendDelta`), pemicu `hazardTriggerCount` saat status `BAHAYA` masuk melalui stream, dan fallback offline saat stream gagal.
    - `HistoryViewModel`: filter rentang tanggal, reset filter, dan ekspor format CSV.
    - `ChartViewModel`: perpindahan periode (`24 Jam` / `7 Hari`), pergantian parameter (`suhu`, `doVal`, `turbidity`), serta statistik Min/Avg/Max.
    - `SettingsViewModel`: persistensi `ThemeMode`, sakelar alarm suara, dan penyimpanan timestamp pemberian pakan (`recordFeeding`) via `SharedPreferences`.
-3. **`test/widget/dashboard_widget_test.dart` (Widget & Integration UI Tests)**
-   - `StatusBannerCard` (status `AMAN`, `WASPADA`, `BAHAYA` & interaksi tap).
+3. **`test/widget/dashboard_widget_test.dart` (Widget & Integration UI Tests — Total 18 Test Lulus)**
+   - `StatusBannerCard` (status `AMAN`, `WASPADA`, `BAHAYA`, `UNKNOWN` & interaksi tap).
    - `SensorCard` (tampilan angka desimal Indonesia & penanganan sparkline < 2 titik).
-   - `DashboardScreen` terhubung ke `FakeSensorRepository`: verifikasi label `Node KJA-01 • Kampung Madong`, kartu sensor, aksi tombol `Semua Data`, dan pencatatan pakan `Catat`.
+   - `DashboardScreen` terhubung ke `FakeSensorRepository`: verifikasi label `Node KJA-01 • Kampung Madong`, kartu sensor, aksi tombol `Semua Data`, pencatatan pakan `Catat`, serta chip/banner `SIMULASI` saat `dataSource == 'simulator'`.
    - `ProfileScreen` (tab **Perangkat**): verifikasi tampilan status alat & lokasi tunggal tanpa elemen akun/logout.
-   - `HistoryScreen`: verifikasi daftar entri riwayat dan dialog `Ekspor Data CSV`.
+   - `HistoryScreen`: verifikasi daftar entri riwayat, dialog `Ekspor Data CSV`, tombol `Salin CSV` & `Simpan .CSV`.
+   - `ChartScreen`: verifikasi Tema Gelap serta navigasi ikon aturan ambang batas (`WaterStatusRulesScreen`).
 
 ### Defect Kritis yang Diselesaikan
 | ID | Temuan / Defect | Akar Masalah | Perbaikan |
@@ -62,32 +63,23 @@
 | :--- | :--- | :--- |
 | **MASVS-STORAGE** | Penyimpanan data lokal & backup perangkat | `android:allowBackup="false"` diterapkan di `AndroidManifest.xml` agar `SharedPreferences` tidak dapat diekstrak via ADB backup. Tidak ada password/token admin disimpan di aplikasi mobile. |
 | **MASVS-NETWORK** | Keamanan komunikasi jaringan | `android:usesCleartextTraffic="false"` diterapkan di `AndroidManifest.xml`; seluruh koneksi Firebase RTDB menggunakan HTTPS/TLS (`https://smart-kja-nabil-default-rtdb.asia-southeast1.firebasedatabase.app`). |
-| **MASVS-CODE / SIGNING** | Integritas artefak rilis | Release APK & AAB ditandatangani menggunakan release keystore (`android/key.properties` + `*.jks`) yang dikecualikan dari Git (`.gitignore`), tidak memakai kunci debug. |
-| **MASVS-AUTH / BACKEND** | Kontrol akses Firebase RTDB | **Temuan:** Rules RTDB `.write: true` digunakan sementara agar Web Simulator tanpa backend server dapat mengirim data dummy saat demo lokal. **Mitigasi Produksi:** Terapkan rules tervalidasi di bawah ini setelah demo selesai. |
+| **MASVS-CODE / SIGNING** | Integritas artefak & rahasia rilis | Release APK & AAB ditandatangani menggunakan keystore hasil rotasi (`smart_kja_release.jks`), password di-input aman melalui `prompt_secret` (tanpa password hardcoded di `build_phase4_rc1.sh`), dan `android/app/build.gradle.kts` membatalkan build release dengan `GradleException` bila `android/key.properties` tidak ditemukan. |
+| **MASVS-AUTH / BACKEND** | Kontrol akses Firebase RTDB | **Terkunci & Tervalidasi (`database.rules.json`):** Root `.read: false`/`.write: false`, `/monitoring` & `/history` `.read: true` untuk aplikasi pantau publik, write wajib `.write: "auth != null"` (append-only di `/history/$recordId`), serta `.validate` tipe/rentang sensor dan regex `^(AMAN\|WASPADA\|BAHAYA)$`. Teruji di Web Simulator (`401 Permission denied` sebelum login, `TERKIRIM` sesudah login `operator@smartkja.id`). |
+| **MASVS-RELIABILITY** | Penanganan payload status rusak | `WaterStatusExtension.fromString` memetakan `null`/nilai tak dikenal ke `WaterStatus.unknown` (`UNKNOWN`) dan menonaktifkan aksi tebar pakan (`Tunggu`) agar tidak menimbulkan *false-positive* `AMAN`. |
 
-### Rekomendasi Hardening Firebase RTDB Rules (Pasca-Demo)
-```json
-{
-  "rules": {
-    "monitoring": {
-      ".read": true,
-      ".write": "auth != null",
-      ".validate": "newData.hasChildren(['suhu', 'do', 'turbidity', 'jarak', 'status', 'waktu']) && newData.child('suhu').isNumber() && newData.child('do').isNumber() && newData.child('turbidity').isNumber()"
-    },
-    "history": {
-      ".read": true,
-      ".write": "auth != null"
-    }
-  }
-}
-```
+### Firebase RTDB Rules Aktif (`database.rules.json`)
+Ringkasan struktur rules tervalidasi yang sudah di-publish di `smart-kja-nabil`:
+- Root: `.read: false`, `.write: false`
+- `/monitoring`: `.read: true`, `.write: "auth != null"`, `.validate` wajib `['suhu', 'do', 'turbidity', 'jarak', 'status', 'waktu']` beserta tipe/rentang tiap field dan opsional `source`.
+- `/history/$recordId`: `.write: "auth != null && !data.exists()"` (append-only) dengan `.validate` identik & `.indexOn: ["waktu"]`.
 
 ---
 
 ## 5. Release Build & Evidence (20%)
 - **Versioning:** `1.0.0-rc.1+2` (`versionName: 1.0.0-rc.1`, `versionCode: 2`) pada `pubspec.yaml`.
 - **Script Build & Verifikasi:** `bash /home/mizuuu/develop/smart_kja/build_phase4_rc1.sh`
-  - Mengekstrak referensi mata kuliah ke `docs/referensi_mk/`.
-  - Menjalankan `flutter analyze` & `flutter test` dan menyimpan log ke `docs/evidence/`.
-  - Membuat release keystore lokal (`smart_kja_release.jks`) bila belum ada, mem-build `app-release.apk` & `app-release.aab`, memverifikasi signature APK ke `docs/evidence/apk_signature.txt`, serta meng-install RC1 ke perangkat Android yang terhubung.
-  - **Catatan Toolchain Build:** Pada host build saat ini, folder NDK `28.2.13676358` tidak memiliki biner `llvm-strip`, sehingga `build.gradle.kts` dikonfigurasi dengan `keepDebugSymbols.add("**/*.so")` dan `ndk.debugSymbolLevel = "NONE"`. Artefak `app-release.apk` dan `app-release.aab` tetap ditandatangani penuh dengan release keystore (`smart_kja_release.jks`), dan dapat di-strip kembali ukurannya bila NDK lengkap dipasang untuk distribusi Play Store.
+  - Meminta password keystore secara interaktif melalui `prompt_secret` bila keystore/konfigurasi belum ada (tanpa hardcoded password).
+  - Menjalankan `flutter analyze` (0 issue) & `flutter test` (`18/18` lulus) dan menyimpan log ke `docs/evidence/`.
+  - Mem-build split-per-ABI release APK (`--split-per-abi --split-debug-info`) sehingga ukuran APK ARM64 turun hampir 3x (`app-arm64-v8a-release.apk` `167M`, `app-armeabi-v7a-release.apk` `155M`, `app-x86_64-release.apk` `168M`, dan `app-release.aab` `132M`), lalu memverifikasi signature APK (`apksigner verify --verbose`, `v2 scheme: true`).
+  - **Catatan Toolchain Build:** Pada host build saat ini, folder NDK `28.2.13676358` tidak memiliki biner `llvm-strip`; ukuran APK sudah dioptimalkan dengan `--split-per-abi` + `--split-debug-info`, dan dapat ditekan lebih lanjut bila NDK lengkap dipasang.
+  - **Protokol Pengujian Lanjutan:** Lihat [PANDUAN_UJI_LAPANGAN_LANJUTAN.md](PANDUAN_UJI_LAPANGAN_LANJUTAN.md) untuk checklist uji hardware ESP32/LoRa, kalibrasi 3 sensor, dan uji lapangan pasca-demo.

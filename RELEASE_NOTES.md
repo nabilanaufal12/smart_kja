@@ -1,7 +1,7 @@
 # Release Notes — SMART KJA v1.0.0-rc.1 (Build 2)
 
-**Tanggal Rilis:** 10 Desember 2026  
-**Status:** Release Candidate 1 (RC1) — Siap Demo Phase 4  
+**Tanggal Rilis:** 17 Desember 2026 (Pembaruan Keamanan & RC1)  
+**Status:** Release Candidate 1 (RC1) — Terverifikasi & Rules Terkunci  
 **Lokasi Pemantauan:** Node KJA-01 • Kampung Madong, Tanjungpinang, Kepulauan Riau  
 
 ---
@@ -21,23 +21,24 @@ Rilis **v1.0.0-rc.1+2** menghadirkan aplikasi pemantauan kualitas air Keramba Ja
    - Klasifikasi 3 tingkat konsisten (`Optimal`, `Waspada`, `Bahaya`) pada Suhu Air, Oksigen Terlarut (DO), dan Kekeruhan (NTU).
    - Kartu rekomendasi pakan adaptif sesuai status air serta pencatatan waktu pakan tersimpan lokal (`SharedPreferences`).
    - Peringatan otomatis (*haptic vibration*, suara sistem, dan banner peringatan) saat status air berubah ke `BAHAYA`.
-3. **Riwayat, Grafik Analisis, & Ekspor CSV**
-   - Tab **Riwayat** dan **Grafik** otomatis tersinkronisasi saat dibuka; tersedia filter rentang tanggal, statistik Min/Rata-rata/Maks, dan ekspor format CSV.
+3. **Riwayat, Grafik Analisis, & Ekspor CSV Nyata**
+   - Tab **Riwayat** dan **Grafik** otomatis tersinkronisasi saat dibuka; tersedia filter rentang tanggal, statistik Min/Rata-rata/Maks, dan ekspor CSV (**`Salin CSV`** ke clipboard & **`Simpan .CSV`** UTF-8 BOM).
+   - Dukungan **Tema Gelap** adaptif pada Beranda, Riwayat, Grafik, dan Perangkat, serta lencana sumber **`SIMULASI`** saat data berasal dari Web Simulator IoT.
 
 ---
 
-## Perbaikan Bug Kritis (*Defect Resolution*)
-- **Fix Layout Blank Putih di Beranda & AppBar Riwayat:** Menghapus `minimumSize: Size(double.infinity, 48)` dari tema global `ElevatedButton` dan `OutlinedButton` di `lib/core/theme/app_theme.dart` yang sebelumnya memicu `BoxConstraints forces an infinite width` saat tombol diletakkan di dalam `Row`.
-- **Fix Izin Internet pada Release Build:** Menambahkan `<uses-permission android:name="android.permission.INTERNET"/>` secara eksplisit pada `android/app/src/main/AndroidManifest.xml` (sebelumnya hanya ada di manifest `debug`/`profile`).
-- **Fix Format Tanggal Bahasa Indonesia:** Menginisialisasi `initializeDateFormatting('id_ID', null)` di `lib/main.dart` agar `DateFormatter` tidak melempar `LocaleDataException`.
-- **Fix Scope Variabel `isLive` di `_buildBody`:** Memastikan seluruh kartu diagnostik di `DashboardScreen` membaca status kesegaran data secara akurat.
+## Peningkatan Keamanan & Keandalan (17 Desember 2026)
+- **Penguncian & Validasi Firebase RTDB (`database.rules.json`):** Menutup `.read`/`.write` di root, mewajibkan `.write: "auth != null"` pada `/monitoring` dan `/history/$recordId` (append-only), serta validasi tipe/rentang/enum `status` (`AMAN|WASPADA|BAHAYA`).
+- **Penanganan Status Tidak Valid (`WaterStatus.unknown`):** Nilai status `null` atau tidak dikenali tidak lagi jatuh ke status hijau `AMAN`, melainkan tampil netral (`UNKNOWN`) dan menahan tombol catat pakan.
+- **Hardening Release Signing:** Menghapus password keystore dari `build_phase4_rc1.sh`, merotasi keystore baru secara interaktif (`prompt_secret`), dan menghapus fallback `debug` signing di `android/app/build.gradle.kts`.
 
 ---
 
 ## Artefak & Cara Pasang
-- **Signed Release APK:** `build/app/outputs/apk/release/app-release.apk`
-- **Signed App Bundle (AAB):** `build/app/outputs/bundle/release/app-release.aab`
+- **Signed Split APK (Direkomendasikan untuk Android ARM64):** `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` (`167M`)
+- **Signed Split APK Lainnya:** `app-armeabi-v7a-release.apk` (`155M`), `app-x86_64-release.apk` (`168M`)
+- **Signed App Bundle (AAB):** `build/app/outputs/bundle/release/app-release.aab` (`132M`)
 - **Instalasi ke Perangkat Android via ADB:**
   ```bash
-  adb install -r build/app/outputs/apk/release/app-release.apk
+  adb uninstall com.smartkja.smart_kja && adb install build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
   ```
