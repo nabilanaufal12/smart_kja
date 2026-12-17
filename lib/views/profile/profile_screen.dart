@@ -16,7 +16,7 @@ class ProfileScreen extends StatelessWidget {
   void _showThemeSelector(BuildContext context, SettingsViewModel settingsVm) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppColors.surfaceContainerLowest,
+      backgroundColor: AppColors.cardOf(context),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -91,55 +91,61 @@ class ProfileScreen extends StatelessWidget {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary.withValues(alpha: 0.08) : AppColors.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.outline.withValues(alpha: 0.15),
-            width: isSelected ? 1.5 : 1,
+    return Builder(
+      builder: (context) => InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? AppColors.primary.withValues(alpha: 0.08)
+                : AppColors.cardLowOf(context),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isSelected
+                  ? AppColors.primary
+                  : AppColors.outlineOf(context).withValues(alpha: 0.15),
+              width: isSelected ? 1.5 : 1,
+            ),
           ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: isSelected ? AppColors.primary : AppColors.surfaceContainerLowest,
-                borderRadius: BorderRadius.circular(8),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: isSelected ? AppColors.primary : AppColors.cardOf(context),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(
+                  icon,
+                  color: isSelected ? Colors.white : AppColors.mutedTextOf(context),
+                  size: 20,
+                ),
               ),
-              child: Icon(
-                icon,
-                color: isSelected ? Colors.white : AppColors.onSurfaceVariant,
-                size: 20,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppTextStyles.bodyMd().copyWith(
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                      color: isSelected ? AppColors.primary : AppColors.onSurface,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: AppTextStyles.bodyMd().copyWith(
+                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                        color: isSelected ? AppColors.primary : AppColors.textOf(context),
+                      ),
                     ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant).copyWith(fontSize: 11),
-                  ),
-                ],
+                    Text(
+                      subtitle,
+                      style: AppTextStyles.bodySm(color: AppColors.mutedTextOf(context)).copyWith(fontSize: 11),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            if (isSelected)
-              const Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 20),
-          ],
+              if (isSelected)
+                const Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 20),
+            ],
+          ),
         ),
       ),
     );
@@ -319,7 +325,7 @@ class ProfileScreen extends StatelessWidget {
     final deviceLocation = sensorData?.location ?? AppConstants.deviceLocation;
 
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColors.surfaceOf(context),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -383,9 +389,9 @@ class ProfileScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.surfaceContainerLowest,
+                color: AppColors.cardOf(context),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.outline.withValues(alpha: 0.15)),
+                border: Border.all(color: AppColors.outlineOf(context).withValues(alpha: 0.15)),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.03),
@@ -506,7 +512,7 @@ class ProfileScreen extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: AppColors.surfaceContainerLow,
+                            color: AppColors.cardLowOf(context),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Column(
@@ -532,7 +538,7 @@ class ProfileScreen extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: AppColors.surfaceContainerLow,
+                            color: AppColors.cardLowOf(context),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Column(
@@ -565,9 +571,9 @@ class ProfileScreen extends StatelessWidget {
             // 2. Hardware & IoT Gateway Telemetry Card (Google Stitch High-Tech Architecture)
             Container(
               decoration: BoxDecoration(
-                color: AppColors.surfaceContainerLowest,
+                color: AppColors.cardOf(context),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.outline.withValues(alpha: 0.15)),
+                border: Border.all(color: AppColors.outlineOf(context).withValues(alpha: 0.15)),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.03),
@@ -611,8 +617,14 @@ class ProfileScreen extends StatelessWidget {
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                     Text(
-                                      'Konektivitas nirkabel dan sensor live',
-                                      style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant),
+                                      sensorData?.isSimulated == true
+                                          ? 'Sumber: Web Simulator IoT'
+                                          : 'Konektivitas nirkabel dan sensor live',
+                                      style: AppTextStyles.bodySm(
+                                        color: sensorData?.isSimulated == true
+                                            ? AppColors.primary
+                                            : AppColors.mutedTextOf(context),
+                                      ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -827,7 +839,7 @@ class ProfileScreen extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                           decoration: BoxDecoration(
-                            color: AppColors.surfaceContainerLow,
+                            color: AppColors.cardLowOf(context),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Row(
@@ -898,12 +910,19 @@ class ProfileScreen extends StatelessWidget {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: AppColors.statusSafe.withValues(alpha: 0.12),
+                                    color: (sensorData?.isSimulated == true
+                                            ? AppColors.primary
+                                            : AppColors.statusSafe)
+                                        .withValues(alpha: 0.12),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
-                                    'MUTAKHIR',
-                                    style: AppTextStyles.labelCaps(color: AppColors.statusSafe).copyWith(
+                                    sensorData?.isSimulated == true ? 'SIMULASI' : 'GATEWAY',
+                                    style: AppTextStyles.labelCaps(
+                                      color: sensorData?.isSimulated == true
+                                          ? AppColors.primary
+                                          : AppColors.statusSafe,
+                                    ).copyWith(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -935,7 +954,7 @@ class ProfileScreen extends StatelessWidget {
                 ],
               ),
               child: Material(
-                color: AppColors.surfaceContainerLowest,
+                color: AppColors.cardOf(context),
                 borderRadius: BorderRadius.circular(15),
                 clipBehavior: Clip.antiAlias,
                 child: Column(

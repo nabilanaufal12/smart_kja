@@ -47,6 +47,9 @@
       },
       "firmware": {
         ".validate": "newData.isString() && newData.val().length <= 32"
+      },
+      "source": {
+        ".validate": "newData.isString() && newData.val().length <= 32"
       }
     },
     "history": {
@@ -95,6 +98,9 @@
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 24"
         },
         "firmware": {
+          ".validate": "newData.isString() && newData.val().length <= 32"
+        },
+        "source": {
           ".validate": "newData.isString() && newData.val().length <= 32"
         }
       }

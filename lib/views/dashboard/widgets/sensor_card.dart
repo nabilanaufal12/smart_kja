@@ -45,17 +45,17 @@ class SensorCard extends StatelessWidget {
         width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainer,
+        color: AppColors.cardOf(context),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A1C1E).withValues(alpha: 0.04),
+            color: Colors.black.withValues(alpha: AppColors.isDark(context) ? 0.18 : 0.04),
             offset: const Offset(0, 3),
             blurRadius: 10,
           ),
         ],
         border: Border.all(
-          color: AppColors.outline.withValues(alpha: 0.4),
+          color: AppColors.outlineOf(context).withValues(alpha: 0.4),
           width: 1,
         ),
       ),
@@ -84,13 +84,13 @@ class SensorCard extends StatelessWidget {
                       label,
                       style: AppTextStyles.bodyMd().copyWith(
                         fontWeight: FontWeight.w600,
-                        color: AppColors.onSurface,
+                        color: AppColors.textOf(context),
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       safeRange,
-                      style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant),
+                      style: AppTextStyles.bodySm(color: AppColors.mutedTextOf(context)),
                     ),
                   ],
                 ),
@@ -126,7 +126,7 @@ class SensorCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          const Divider(height: 1, color: Color(0xFFF2F4F5)),
+          Divider(height: 1, color: AppColors.outlineOf(context).withValues(alpha: 0.35)),
           const SizedBox(height: 12),
 
           // Bottom Row: Value + Sparkline Chart
@@ -155,7 +155,7 @@ class SensorCard extends StatelessWidget {
                     const SizedBox(width: 6),
                     Text(
                       unit,
-                      style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant).copyWith(
+                      style: AppTextStyles.bodyMd(color: AppColors.mutedTextOf(context)).copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),

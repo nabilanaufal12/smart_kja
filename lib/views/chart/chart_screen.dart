@@ -6,6 +6,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../viewmodels/chart_viewmodel.dart';
+import '../profile/water_status_rules_screen.dart';
 
 class ChartScreen extends StatelessWidget {
   const ChartScreen({super.key});
@@ -48,11 +49,11 @@ class ChartScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColors.surfaceOf(context),
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(64),
         child: AppBar(
-          backgroundColor: AppColors.surface,
+          backgroundColor: AppColors.surfaceOf(context),
           elevation: 0,
           scrolledUnderElevation: 0,
           titleSpacing: 16,
@@ -63,7 +64,7 @@ class ChartScreen extends StatelessWidget {
                 'Grafik Tren Kualitas Air',
                 style: AppTextStyles.titleMd().copyWith(
                   fontWeight: FontWeight.bold,
-                  color: AppColors.onSurface,
+                  color: AppColors.textOf(context),
                 ),
               ),
               const SizedBox(height: 2),
@@ -77,7 +78,7 @@ class ChartScreen extends StatelessWidget {
                   const SizedBox(width: 4),
                   Text(
                     '${AppConstants.deviceName} • ${AppConstants.deviceLocationShort}',
-                    style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant),
+                    style: AppTextStyles.bodySm(color: AppColors.mutedTextOf(context)),
                   ),
                 ],
               ),
@@ -90,14 +91,24 @@ class ChartScreen extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceContainer,
+                  color: AppColors.cardOf(context),
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.outline.withValues(alpha: 0.5)),
+                  border: Border.all(color: AppColors.outlineOf(context).withValues(alpha: 0.5)),
                 ),
-                child: const Icon(
-                  Icons.tune_rounded,
-                  size: 18,
-                  color: AppColors.onSurfaceVariant,
+                child: IconButton(
+                  padding: EdgeInsets.zero,
+                  tooltip: 'Aturan Ambang Batas Air',
+                  icon: Icon(
+                    Icons.tune_rounded,
+                    size: 18,
+                    color: AppColors.mutedTextOf(context),
+                  ),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const WaterStatusRulesScreen()),
+                    );
+                  },
                 ),
               ),
             ),
@@ -114,7 +125,7 @@ class ChartScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                color: AppColors.surfaceContainerHigh,
+                color: AppColors.cardHighOf(context),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
@@ -168,9 +179,9 @@ class ChartScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: AppColors.surfaceContainerLowest,
+                color: AppColors.cardOf(context),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.outline.withValues(alpha: 0.15)),
+                border: Border.all(color: AppColors.outlineOf(context).withValues(alpha: 0.15)),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.03),
@@ -248,7 +259,7 @@ class ChartScreen extends StatelessWidget {
                         '${getParamName()} (${getParamUnit()})',
                         style: AppTextStyles.bodySm().copyWith(
                           fontWeight: FontWeight.w600,
-                          color: AppColors.onSurface,
+                          color: AppColors.textOf(context),
                         ),
                       ),
                     ],
@@ -408,45 +419,47 @@ class ChartScreen extends StatelessWidget {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(999),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : AppColors.surfaceContainerLowest,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.outline.withValues(alpha: 0.15),
+    return Builder(
+      builder: (context) => InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: isSelected ? AppColors.primary : AppColors.cardOf(context),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: isSelected ? AppColors.primary : AppColors.outlineOf(context).withValues(alpha: 0.15),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.02),
+                blurRadius: 4,
+                offset: const Offset(0, 1),
+              ),
+            ],
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.02),
-              blurRadius: 4,
-              offset: const Offset(0, 1),
-            ),
-          ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: isSelected ? Colors.white : dotColor,
-                shape: BoxShape.circle,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: isSelected ? Colors.white : dotColor,
+                  shape: BoxShape.circle,
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: AppTextStyles.bodySm().copyWith(
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? Colors.white : AppColors.onSurface,
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: AppTextStyles.bodySm().copyWith(
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                  color: isSelected ? Colors.white : AppColors.textOf(context),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -458,37 +471,39 @@ class ChartScreen extends StatelessWidget {
     required String unit,
     required Color color,
   }) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.outline.withValues(alpha: 0.15)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant)),
-          const SizedBox(height: 6),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                value,
-                style: AppTextStyles.titleMd().copyWith(
-                  color: color,
-                  fontWeight: FontWeight.bold,
+    return Builder(
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.cardOf(context),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.outlineOf(context).withValues(alpha: 0.15)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: AppTextStyles.bodySm(color: AppColors.mutedTextOf(context))),
+            const SizedBox(height: 6),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  value,
+                  style: AppTextStyles.titleMd().copyWith(
+                    color: color,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 3),
-              Text(
-                unit,
-                style: AppTextStyles.labelSm(color: AppColors.onSurfaceVariant),
-              ),
-            ],
-          ),
-        ],
+                const SizedBox(width: 3),
+                Text(
+                  unit,
+                  style: AppTextStyles.labelSm(color: AppColors.mutedTextOf(context)),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

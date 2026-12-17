@@ -85,7 +85,7 @@ class HistoryViewModel extends ChangeNotifier {
       final tanggal = parts.isNotEmpty ? parts[0] : '';
       final jam = parts.length > 1 ? parts[1] : '';
 
-      buffer.writeln('$tanggal,$jam,${item.suhu},${item.doValue},${item.turbidity},${item.status.name.toUpperCase()}');
+      buffer.writeln('$tanggal,$jam,${item.suhu},${item.doValue},${item.turbidity},${item.status.label}');
     }
 
     return buffer.toString();

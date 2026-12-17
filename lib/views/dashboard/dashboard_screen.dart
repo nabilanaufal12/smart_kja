@@ -84,11 +84,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
         : (isLive ? AppColors.statusSafe : AppColors.statusWarning);
 
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColors.surfaceOf(context),
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(64),
         child: AppBar(
-          backgroundColor: AppColors.surface.withValues(alpha: 0.95),
+          backgroundColor: AppColors.surfaceOf(context).withValues(alpha: 0.95),
           elevation: 0,
           scrolledUnderElevation: 0,
           titleSpacing: 16,
@@ -136,11 +136,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             ),
                           ),
                         ),
+                        if (data?.isSimulated == true) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              'SIMULASI',
+                              style: AppTextStyles.labelCaps(color: AppColors.primary).copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                     Text(
                       '${AppConstants.deviceName} • ${AppConstants.deviceLocationShort}',
-                      style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant),
+                      style: AppTextStyles.bodySm(color: AppColors.mutedTextOf(context)),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -267,7 +283,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppColors.cardOf(context),
                         borderRadius: BorderRadius.circular(999),
                         boxShadow: [
                           BoxShadow(
@@ -291,7 +307,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               '${AppConstants.deviceName} • ${AppConstants.deviceLocationShort}',
                               style: AppTextStyles.bodyMd().copyWith(
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.onSurface,
+                                color: AppColors.textOf(context),
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -389,6 +405,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     text: 'Data belum diperbarui lebih dari 20 menit (${DateFormatter.formatFreshness(data.waktu)}).',
                     color: AppColors.statusWarning,
                   ),
+                if (data.isSimulated)
+                  _buildNoticeBanner(
+                    icon: Icons.science_rounded,
+                    text: 'Sumber Data: Web Simulator IoT (perangkat lapangan sedang nonaktif).',
+                    color: AppColors.primary,
+                  ),
 
                 const SizedBox(height: 4),
 
@@ -411,7 +433,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           'Parameter Kualitas Air',
                           style: AppTextStyles.titleMd().copyWith(
                             fontWeight: FontWeight.bold,
-                            color: AppColors.onSurface,
+                            color: AppColors.textOf(context),
                           ),
                         ),
                       ],
@@ -504,9 +526,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceContainer,
+                          color: AppColors.cardOf(context),
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppColors.outline.withValues(alpha: 0.4)),
+                          border: Border.all(color: AppColors.outlineOf(context).withValues(alpha: 0.4)),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withValues(alpha: 0.02),
@@ -555,9 +577,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceContainer,
+                          color: AppColors.cardOf(context),
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppColors.outline.withValues(alpha: 0.4)),
+                          border: Border.all(color: AppColors.outlineOf(context).withValues(alpha: 0.4)),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withValues(alpha: 0.02),
@@ -668,7 +690,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 },
                                 style: AppTextStyles.bodyMd().copyWith(
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.onSurface,
+                                  color: AppColors.textOf(context),
                                 ),
                               ),
                               const SizedBox(height: 2),
@@ -679,7 +701,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   WaterStatus.bahaya => 'Hentikan pakan & segera nyalakan kincir/aerator tambak!',
                                   WaterStatus.unknown => 'Payload status tidak dikenali — periksa node sensor/simulator.',
                                 },
-                                style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant),
+                                style: AppTextStyles.bodySm(color: AppColors.mutedTextOf(context)),
                               ),
                             ],
                           ),
@@ -726,7 +748,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Expanded(
             child: Text(
               text,
-              style: AppTextStyles.bodySm(color: const Color(0xFFB45309)),
+              style: AppTextStyles.bodySm(
+                color: color == AppColors.primary
+                    ? (AppColors.isDark(context) ? AppColors.primaryDark : AppColors.primary)
+                    : (AppColors.isDark(context) ? AppColors.statusWarningDark : const Color(0xFFB45309)),
+              ),
             ),
           ),
         ],
@@ -774,14 +800,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainer,
+        color: AppColors.cardOf(context),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: isDanger
               ? AppColors.statusDanger.withValues(alpha: 0.35)
               : (isUnknown
                   ? AppColors.statusUnknown.withValues(alpha: 0.35)
-                  : AppColors.outline.withValues(alpha: 0.4)),
+                  : AppColors.outlineOf(context).withValues(alpha: 0.4)),
         ),
         boxShadow: [
           BoxShadow(
@@ -817,13 +843,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   title,
                   style: AppTextStyles.bodyMd().copyWith(
                     fontWeight: FontWeight.w700,
-                    color: AppColors.onSurface,
+                    color: AppColors.textOf(context),
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant),
+                  style: AppTextStyles.bodySm(color: AppColors.mutedTextOf(context)),
                 ),
               ],
             ),

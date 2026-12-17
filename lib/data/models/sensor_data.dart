@@ -19,6 +19,7 @@ class SensorData {
   final int batteryPercent;
   final double batteryVoltage;
   final String firmwareVersion;
+  final String dataSource;
 
   const SensorData({
     this.id,
@@ -36,7 +37,10 @@ class SensorData {
     this.batteryPercent = AppConstants.defaultBatteryPercent,
     this.batteryVoltage = AppConstants.defaultBatteryVoltage,
     this.firmwareVersion = AppConstants.defaultFirmwareVersion,
+    this.dataSource = 'gateway',
   });
+
+  bool get isSimulated => dataSource.toLowerCase() == 'simulator';
 
   /// Factory constructor to parse JSON / Map from Firebase RTDB
   factory SensorData.fromMap(Map<dynamic, dynamic> map, [String? docId]) {
@@ -89,6 +93,7 @@ class SensorData {
         map['firmware'] ?? map['firmwareVersion'],
         AppConstants.defaultFirmwareVersion,
       ),
+      dataSource: parseString(map['source'], 'gateway'),
     );
   }
 
@@ -108,6 +113,7 @@ class SensorData {
       'battery': batteryPercent,
       'voltage': batteryVoltage,
       'firmware': firmwareVersion,
+      'source': dataSource,
     };
   }
 
@@ -135,6 +141,7 @@ class SensorData {
     int? batteryPercent,
     double? batteryVoltage,
     String? firmwareVersion,
+    String? dataSource,
   }) {
     return SensorData(
       id: id ?? this.id,
@@ -152,6 +159,7 @@ class SensorData {
       batteryPercent: batteryPercent ?? this.batteryPercent,
       batteryVoltage: batteryVoltage ?? this.batteryVoltage,
       firmwareVersion: firmwareVersion ?? this.firmwareVersion,
+      dataSource: dataSource ?? this.dataSource,
     );
   }
 }

@@ -75,13 +75,15 @@ if [ ! -f "$KEY_PROPS_PATH" ]; then
   echo "📝 0b. Membuat android/key.properties dari input aman..."
   prompt_secret KEYSTORE_PASS "Masukkan storePassword untuk $KEYSTORE_FILE"
   KEY_PASS="${KEY_PASS:-$KEYSTORE_PASS}"
-  umask 077
-  cat > "$KEY_PROPS_PATH" <<EOF
+  (
+    umask 077
+    cat > "$KEY_PROPS_PATH" <<EOF
 storePassword=$KEYSTORE_PASS
 keyPassword=$KEY_PASS
 keyAlias=$KEY_ALIAS
 storeFile=$KEYSTORE_FILE
 EOF
+  )
 else
   echo "🔑 Menggunakan android/key.properties yang sudah terkonfigurasi."
 fi
@@ -103,17 +105,30 @@ echo ""
 echo "🧪 2. Menjalankan seluruh automated tests (flutter test)..."
 "$FLUTTER_BIN" test --reporter expanded | tee "$PROJECT_DIR/docs/evidence/flutter_test.txt"
 
-APK_PATH="$PROJECT_DIR/build/app/outputs/flutter-apk/app-release.apk"
+SYMBOLS_DIR="$PROJECT_DIR/build/app/outputs/symbols"
+APK_ARM64_PATH="$PROJECT_DIR/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
+APK_UNIVERSAL_PATH="$PROJECT_DIR/build/app/outputs/flutter-apk/app-release.apk"
 AAB_PATH="$PROJECT_DIR/build/app/outputs/bundle/release/app-release.aab"
 
-# 4. Build Signed Release APK & Signed AAB
+# 4. Build Split-per-ABI Signed Release APKs & Signed AAB (optimasi ukuran + split debug info)
 echo ""
-echo "📦 4. Mem-build Signed Release APK & Signed Release AAB (v1.0.0-rc.1+2)..."
+echo "📦 4. Mem-build Split-per-ABI Signed Release APK & Signed AAB (v1.0.0-rc.1+2)..."
+mkdir -p "$SYMBOLS_DIR"
 (cd "$PROJECT_DIR/android" && ./gradlew --stop) || true
-"$FLUTTER_BIN" build apk --release
+"$FLUTTER_BIN" build apk --release --split-per-abi --split-debug-info="$SYMBOLS_DIR"
+
+if [ "${BUILD_UNIVERSAL_APK:-0}" = "1" ]; then
+  echo "📦 4b. Mem-build Universal APK cadangan (BUILD_UNIVERSAL_APK=1)..."
+  "$FLUTTER_BIN" build apk --release --split-debug-info="$SYMBOLS_DIR"
+fi
+
+APK_PATH="$APK_ARM64_PATH"
+if [ ! -s "$APK_PATH" ] && [ -s "$APK_UNIVERSAL_PATH" ]; then
+  APK_PATH="$APK_UNIVERSAL_PATH"
+fi
 
 rm -f "$AAB_PATH"
-if ! "$FLUTTER_BIN" build appbundle --release; then
+if ! "$FLUTTER_BIN" build appbundle --release --split-debug-info="$SYMBOLS_DIR"; then
   if [ -s "$AAB_PATH" ]; then
     echo "ℹ️ Catatan: Gradle :app:bundleRelease selesai menghasilkan AAB tanpa strip simbol debug (llvm-strip NDK lokal tidak tersedia)."
   else
@@ -124,8 +139,9 @@ fi
 
 echo ""
 echo "✅ Artefak Release Candidate 1 berhasil dibuat:"
-ls -lh "$APK_PATH"
+ls -lh "$PROJECT_DIR"/build/app/outputs/flutter-apk/*release.apk
 ls -lh "$AAB_PATH"
+echo "ℹ️ Simbol debug Dart diekstrak ke: $SYMBOLS_DIR"
 
 # 5. Verifikasi Signature APK (jika apksigner tersedia)
 APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner 2>/dev/null | head -n 1 || true)

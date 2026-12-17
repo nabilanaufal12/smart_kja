@@ -42,6 +42,12 @@ void main() {
       expect(data.firmwareVersion, 'v2.5.0');
       expect(data.loraFreq, '915 MHz');
       expect(data.macAddress, 'AA:BB:CC:DD:EE:FF');
+      expect(data.dataSource, 'gateway');
+      expect(data.isSimulated, isFalse);
+
+      final simData = SensorData.fromMap({...map, 'source': 'simulator'});
+      expect(simData.dataSource, 'simulator');
+      expect(simData.isSimulated, isTrue);
     });
 
     test('DateFormatter handles Indonesian decimal comma formatting', () {

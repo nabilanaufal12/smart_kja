@@ -75,4 +75,28 @@ class AppColors {
   static const Color statusSafeDark = Color(0xFF34D399);
   static const Color statusWarningDark = Color(0xFFFBBF24);
   static const Color statusDangerDark = Color(0xFFF87171);
+
+  static bool isDark(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark;
+
+  static Color surfaceOf(BuildContext context) =>
+      isDark(context) ? surfaceDark : surface;
+
+  static Color cardOf(BuildContext context) =>
+      isDark(context) ? surfaceContainerDark : surfaceContainerLowest;
+
+  static Color cardLowOf(BuildContext context) =>
+      isDark(context) ? const Color(0xFF23303E) : surfaceContainerLow;
+
+  static Color cardHighOf(BuildContext context) =>
+      isDark(context) ? const Color(0xFF2B3A4B) : surfaceContainerHigh;
+
+  static Color textOf(BuildContext context) =>
+      isDark(context) ? onSurfaceDark : onSurface;
+
+  static Color mutedTextOf(BuildContext context) =>
+      isDark(context) ? onSurfaceVariantDark : onSurfaceVariant;
+
+  static Color outlineOf(BuildContext context) =>
+      isDark(context) ? outlineDark : outline;
 }

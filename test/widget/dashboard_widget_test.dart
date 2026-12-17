@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -14,6 +15,7 @@ import 'package:smart_kja/viewmodels/chart_viewmodel.dart';
 import 'package:smart_kja/viewmodels/dashboard_viewmodel.dart';
 import 'package:smart_kja/viewmodels/history_viewmodel.dart';
 import 'package:smart_kja/viewmodels/settings_viewmodel.dart';
+import 'package:smart_kja/views/chart/chart_screen.dart';
 import 'package:smart_kja/views/dashboard/dashboard_screen.dart';
 import 'package:smart_kja/views/dashboard/widgets/sensor_card.dart';
 import 'package:smart_kja/views/dashboard/widgets/status_banner_card.dart';
@@ -222,6 +224,55 @@ void main() {
       await tester.tap(find.text('Ekspor CSV'));
       await tester.pumpAndSettle();
       expect(find.text('Ekspor Data CSV'), findsOneWidget);
+      expect(find.text('Salin CSV'), findsOneWidget);
+      expect(find.text('Simpan .CSV'), findsOneWidget);
+
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') return null;
+        return null;
+      });
+      await tester.tap(find.text('Salin CSV'));
+      await tester.pumpAndSettle();
+      expect(find.text('Data CSV berhasil disalin ke clipboard!'), findsOneWidget);
+    });
+
+    testWidgets('DashboardScreen displays SIMULASI badge for simulator payload & ChartScreen opens threshold rules', (tester) async {
+      repo.latest = repo.latest!.copyWith(dataSource: 'simulator');
+      await tester.pumpWidget(
+        wrapWithProviders(
+          DashboardScreen(onOpenHistory: () {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('SIMULASI'), findsOneWidget);
+      expect(
+        find.text('Sumber Data: Web Simulator IoT (perangkat lapangan sedang nonaktif).'),
+        findsOneWidget,
+      );
+
+      // Verify ChartScreen in dark theme and functional threshold rules button
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider(create: (_) => SettingsViewModel(storage)),
+            ChangeNotifierProvider(create: (_) => DashboardViewModel(repo)),
+            ChangeNotifierProvider(create: (_) => HistoryViewModel(repo)),
+            ChangeNotifierProvider(create: (_) => ChartViewModel(repo)),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.darkTheme,
+            home: const ChartScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip('Aturan Ambang Batas Air'), findsOneWidget);
+      await tester.tap(find.byTooltip('Aturan Ambang Batas Air'));
+      await tester.pumpAndSettle();
+      expect(find.text('Aturan Ambang Batas'), findsOneWidget);
     });
   });
 }

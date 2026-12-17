@@ -37,22 +37,23 @@ Got dependencies!
 Try `flutter pub outdated` for more information.
 00:00 +0: loading /home/mizuuu/develop/smart_kja/test/widget_test.dart
 00:00 +0: /home/mizuuu/develop/smart_kja/test/widget_test.dart: Smart KJA Water Quality & Model Tests WaterStatus parsing from string matches firmware expectations
-00:00 +1: /home/mizuuu/develop/smart_kja/test/widget_test.dart: Smart KJA Water Quality & Model Tests SensorData.fromMap correctly parses values and device telemetry from Firebase RTDB format
-00:00 +2: /home/mizuuu/develop/smart_kja/test/widget_test.dart: Smart KJA Water Quality & Model Tests DateFormatter handles Indonesian decimal comma formatting
-00:00 +3: /home/mizuuu/develop/smart_kja/test/widget_test.dart: Smart KJA Water Quality & Model Tests DateFormatter gracefully detects uncalibrated RTC (Year 2000)
-00:00 +4: /home/mizuuu/develop/smart_kja/test/unit/viewmodels_test.dart: SensorData & Threshold Invariants isFresh returns true for recent data and false for stale data
-00:00 +5: /home/mizuuu/develop/smart_kja/test/unit/viewmodels_test.dart: SensorData & Threshold Invariants AppConstants thresholds maintain logical ordering
-00:00 +6: /home/mizuuu/develop/smart_kja/test/unit/viewmodels_test.dart: SensorData & Threshold Invariants DateFormatter.formatFreshness formats relative ages properly
+00:00 +1: /home/mizuuu/develop/smart_kja/test/unit/viewmodels_test.dart: SensorData & Threshold Invariants isFresh returns true for recent data and false for stale data
+00:00 +2: /home/mizuuu/develop/smart_kja/test/unit/viewmodels_test.dart: SensorData & Threshold Invariants isFresh returns true for recent data and false for stale data
+00:00 +3: /home/mizuuu/develop/smart_kja/test/widget_test.dart: Smart KJA Water Quality & Model Tests DateFormatter handles Indonesian decimal comma formatting
+00:00 +4: /home/mizuuu/develop/smart_kja/test/widget_test.dart: Smart KJA Water Quality & Model Tests DateFormatter handles Indonesian decimal comma formatting
+00:00 +5: /home/mizuuu/develop/smart_kja/test/unit/viewmodels_test.dart: SensorData & Threshold Invariants DateFormatter.formatFreshness formats relative ages properly
+00:00 +6: /home/mizuuu/develop/smart_kja/test/widget_test.dart: Smart KJA Water Quality & Model Tests DateFormatter gracefully detects uncalibrated RTC (Year 2000)
 00:00 +7: /home/mizuuu/develop/smart_kja/test/unit/viewmodels_test.dart: DashboardViewModel Tests loads cached snapshot, seeds sparklines, and reacts to BAHAYA stream event
 00:00 +8: /home/mizuuu/develop/smart_kja/test/unit/viewmodels_test.dart: DashboardViewModel Tests sets offline mode when stream emits error
 00:00 +9: /home/mizuuu/develop/smart_kja/test/unit/viewmodels_test.dart: HistoryViewModel & ChartViewModel Tests HistoryViewModel filters by date range and exports CSV
 00:00 +10: /home/mizuuu/develop/smart_kja/test/unit/viewmodels_test.dart: HistoryViewModel & ChartViewModel Tests ChartViewModel computes min, avg, max and switches parameter
-00:00 +11: /home/mizuuu/develop/smart_kja/test/unit/viewmodels_test.dart: SettingsViewModel Persistence Tests persists theme mode, alarm toggle, and last feeding time
+00:00 +11: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: (setUpAll)
 00:00 +12: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: (setUpAll)
-00:01 +12: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Core Widget Tests StatusBannerCard renders AMAN, WASPADA, BAHAYA, UNKNOWN states
-00:02 +13: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Core Widget Tests SensorCard renders metric and handles single-point sparkline
-00:02 +14: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Screen Integration Widget Tests DashboardScreen renders Kampung Madong, sensor cards, and records feeding
-00:02 +15: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Screen Integration Widget Tests ProfileScreen shows live device telemetry and location without user account or logout
-00:03 +16: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Screen Integration Widget Tests HistoryScreen displays telemetry rows and CSV export dialog
-00:03 +17: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: (tearDownAll)
-00:03 +17: All tests passed!
+00:00 +12: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Core Widget Tests StatusBannerCard renders AMAN, WASPADA, BAHAYA, UNKNOWN states
+00:01 +13: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Core Widget Tests SensorCard renders metric and handles single-point sparkline
+00:01 +14: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Screen Integration Widget Tests DashboardScreen renders Kampung Madong, sensor cards, and records feeding
+00:01 +15: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Screen Integration Widget Tests ProfileScreen shows live device telemetry and location without user account or logout
+00:02 +16: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Screen Integration Widget Tests HistoryScreen displays telemetry rows and CSV export dialog
+00:02 +17: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: Screen Integration Widget Tests DashboardScreen displays SIMULASI badge for simulator payload & ChartScreen opens threshold rules
+00:02 +18: /home/mizuuu/develop/smart_kja/test/widget/dashboard_widget_test.dart: (tearDownAll)
+00:02 +18: All tests passed!

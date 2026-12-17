@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_styles.dart';
+import '../../core/utils/csv_exporter.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../core/utils/sensor_helpers.dart';
 import '../../data/models/water_status.dart';
@@ -21,13 +23,20 @@ class HistoryScreen extends StatelessWidget {
           ? DateTimeRange(start: vm.startDate!, end: vm.endDate!)
           : null,
       builder: (context, child) {
+        final isDark = AppColors.isDark(context);
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
-              primary: AppColors.primary,
-              onPrimary: Colors.white,
-              onSurface: AppColors.onSurface,
-            ),
+            colorScheme: isDark
+                ? const ColorScheme.dark(
+                    primary: AppColors.primaryDark,
+                    onPrimary: Colors.black,
+                    onSurface: AppColors.onSurfaceDark,
+                  )
+                : const ColorScheme.light(
+                    primary: AppColors.primary,
+                    onPrimary: Colors.white,
+                    onSurface: AppColors.onSurface,
+                  ),
           ),
           child: child!,
         );
@@ -40,6 +49,7 @@ class HistoryScreen extends StatelessWidget {
   }
 
   void _exportCsv(BuildContext context, HistoryViewModel vm) {
+    final hasData = vm.historyList.isNotEmpty;
     final csvData = vm.generateCsvContent();
     showDialog(
       context: context,
@@ -56,21 +66,21 @@ class HistoryScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Format data identik dengan MicroSD Gateway IoT (Tanggal, Jam, Suhu, DO, Turbidity, Status).',
-              style: TextStyle(fontSize: 13),
+            Text(
+              'Format data identik dengan MicroSD Gateway IoT (Tanggal, Jam, Suhu, DO, Turbidity, Status). Total ${vm.historyList.length} entri.',
+              style: const TextStyle(fontSize: 13),
             ),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: AppColors.surfaceContainerLow,
+                color: AppColors.cardLowOf(context),
                 borderRadius: BorderRadius.circular(10),
               ),
               height: 140,
               child: SingleChildScrollView(
-                child: Text(
-                  csvData.isEmpty ? 'Tidak ada data untuk diekspor' : csvData,
+                child: SelectableText(
+                  !hasData ? 'Tidak ada data untuk diekspor' : csvData,
                   style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
                 ),
               ),
@@ -82,6 +92,49 @@ class HistoryScreen extends StatelessWidget {
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Tutup'),
           ),
+          OutlinedButton.icon(
+            onPressed: !hasData
+                ? null
+                : () async {
+                    await Clipboard.setData(ClipboardData(text: csvData));
+                    if (ctx.mounted) Navigator.pop(ctx);
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Data CSV berhasil disalin ke clipboard!')),
+                      );
+                    }
+                  },
+            icon: const Icon(Icons.copy_rounded, size: 16),
+            label: const Text('Salin CSV'),
+          ),
+          ElevatedButton.icon(
+            onPressed: !hasData
+                ? null
+                : () async {
+                    final now = DateTime.now();
+                    String pad(int n) => n.toString().padLeft(2, '0');
+                    final filename =
+                        'smart_kja_riwayat_${now.year}${pad(now.month)}${pad(now.day)}_${pad(now.hour)}${pad(now.minute)}.csv';
+                    final savedPath = await saveCsvFile(filename, csvData);
+                    if (savedPath == null) {
+                      await Clipboard.setData(ClipboardData(text: csvData));
+                    }
+                    if (ctx.mounted) Navigator.pop(ctx);
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            savedPath != null
+                                ? 'File CSV disimpan ke: $savedPath'
+                                : 'CSV disalin ke clipboard ($filename).',
+                          ),
+                        ),
+                      );
+                    }
+                  },
+            icon: const Icon(Icons.save_alt_rounded, size: 16),
+            label: const Text('Simpan .CSV'),
+          ),
         ],
       ),
     );
@@ -92,11 +145,11 @@ class HistoryScreen extends StatelessWidget {
     final vm = context.watch<HistoryViewModel>();
 
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColors.surfaceOf(context),
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(64),
         child: AppBar(
-          backgroundColor: AppColors.surface,
+          backgroundColor: AppColors.surfaceOf(context),
           elevation: 0,
           scrolledUnderElevation: 0,
           titleSpacing: 16,
@@ -107,12 +160,12 @@ class HistoryScreen extends StatelessWidget {
                 'Riwayat Monitoring',
                 style: AppTextStyles.titleMd().copyWith(
                   fontWeight: FontWeight.bold,
-                  color: AppColors.onSurface,
+                  color: AppColors.textOf(context),
                 ),
               ),
               Text(
                 'Arsip telemetri sensor perairan keramba',
-                style: AppTextStyles.bodySm(color: AppColors.onSurfaceVariant),
+                style: AppTextStyles.bodySm(color: AppColors.mutedTextOf(context)),
               ),
             ],
           ),
@@ -144,9 +197,9 @@ class HistoryScreen extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.surfaceContainerLowest,
+                color: AppColors.cardOf(context),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.outline.withValues(alpha: 0.15)),
+                border: Border.all(color: AppColors.outlineOf(context).withValues(alpha: 0.15)),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.02),
@@ -166,7 +219,7 @@ class HistoryScreen extends StatelessWidget {
                           : 'Semua Rentang Tanggal (${vm.historyList.length} Entri)',
                       style: AppTextStyles.bodySm().copyWith(
                         fontWeight: FontWeight.w600,
-                        color: AppColors.onSurface,
+                        color: AppColors.textOf(context),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -191,7 +244,7 @@ class HistoryScreen extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceContainerLow,
+                        color: AppColors.cardLowOf(context),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
@@ -290,9 +343,9 @@ class HistoryScreen extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: AppColors.surfaceContainerLowest,
+                color: AppColors.cardOf(context),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.outline.withValues(alpha: 0.15)),
+                border: Border.all(color: AppColors.outlineOf(context).withValues(alpha: 0.15)),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.02),
